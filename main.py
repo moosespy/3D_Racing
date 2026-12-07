@@ -32,6 +32,28 @@ map = [
     [1, 0, 0, 0, 1, 1, 1, 0, 0, 0, 1],
     [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
     [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+    [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
     [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
 
 ]
@@ -40,9 +62,11 @@ p1_x, p1_y = (random.randint(1, len(map[0]) - 1) + 0.5) * tile, (random.randint(
 p1_x, p1_y = 1.5 * tile, 1.5 * tile
 p1_angle = 0.0 * math.pi/180
 p1_speed = 1
+p1_vel_x = 0
+p1_vel_y = 0
 p1_turn = 0.04
-p2_x, p2_y = (random.randint(1, 7) + 0.5) * tile, (random.randint(1, 6) + 0.5) * tile
-p1_x, p1_y = 1.5 * tile, 1.5 * tile
+p2_x, p2_y = (random.randint(1, len(map[0]) - 1) + 0.5) * tile, (random.randint(1, len(map) - 1) + 0.5) * tile
+p2_x, p2_y = 1.5 * tile, 1.5 * tile
 p2_angle = 90.0 * math.pi/180
 p2_speed = 1
 p2_turn = 0.04
@@ -97,8 +121,8 @@ while run:
     keys = py.key.get_pressed()
 
     if gamestate_1 == 'playing':
-        dx = math.cos(p1_angle) * 3 * p1_speed
-        dy = math.sin(p1_angle) * 3 * p1_speed
+        dx = math.cos(p1_angle) * 1 * p1_speed
+        dy = math.sin(p1_angle) * 1 * p1_speed
         if keys[py.K_a]:
             if map[int(p1_y//tile)][int(p1_x//tile)] not in (1, 2):
                 p1_angle -= p1_turn
@@ -106,27 +130,27 @@ while run:
             if map[int(p1_y//tile)][int(p1_x//tile)] not in (1, 2):
                 p1_angle += p1_turn
         if keys[py.K_w]:
-            if map[int(p1_y//tile)][int((p1_x+dx)//tile)] not in (1, 2):
-                if map[int(p1_y//tile)][int((p1_x+dx)//tile)] == 3:
-                    p1_x += dx/2
-                else:
-                    p1_x += dx
-            if map[int((p1_y+dy)//tile)][int(p1_x//tile)] not in (1, 2):
-                if map[int((p1_y+dy)//tile)][int(p1_x//tile)] == 3:
-                    p1_y += dy/2
-                else:
-                    p1_y += dy
+            if map[int(p1_y//tile)][int((p1_x+p1_vel_x+dx)//tile)] == 3:
+                p1_vel_x += dx/2
+            else:
+                p1_vel_x += dx
+            if map[int((p1_y+p1_vel_y+dy)//tile)][int(p1_x//tile)] == 3:
+                p1_vel_y += dy/2
+            else:
+                p1_vel_y += dy
         elif keys[py.K_s]:
-            if map[int(p1_y//tile)][int((p1_x-dx)//tile)] not in (1, 2):
-                if map[int(p1_y//tile)][int((p1_x-dx)//tile)] == 3:
-                    p1_x -= dx/2
-                else:
-                    p1_x -= dx
-            if map[int((p1_y-dy)//tile)][int(p1_x//tile)] not in (1, 2):
-                if map[int((p1_y-dy)//tile)][int(p1_x//tile)] == 3:
-                    p1_y -= dy/2
-                else:
-                    p1_y -= dy
+            p1_vel_x -= dx/10
+            p1_vel_y -= dy/10
+        if map[int(p1_y//tile)][int((p1_x+p1_vel_x+dx)//tile)] not in (1, 2):
+            p1_x += p1_vel_x
+        else:
+            p1_vel_x = 0
+        if map[int((p1_y+p1_vel_y+dy)//tile)][int(p1_x//tile)] not in (1, 2):
+            p1_y += p1_vel_y
+        else:
+            p1_vel_y = 0
+        p1_vel_x *= 0.95
+        p1_vel_y *= 0.95
     if gamestate_2 == 'playing':
         dx = math.cos(p2_angle) * 3 * p2_speed
         dy = math.sin(p2_angle) * 3 * p2_speed
