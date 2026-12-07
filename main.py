@@ -70,6 +70,9 @@ p2_x, p2_y = 1.5 * tile, 1.5 * tile
 p2_angle = 90.0 * math.pi/180
 p2_speed = 1
 p2_turn = 0.04
+p2_accel = 0.75
+p2_vel_x = 0
+p2_vel_y = 0
 
 gamestate_1 = 'playing'
 gamestate_2 = 'playing'
@@ -123,65 +126,71 @@ while run:
     if gamestate_1 == 'playing':
         dx = math.cos(p1_angle) * 1 * p1_speed
         dy = math.sin(p1_angle) * 1 * p1_speed
+        chunk = map[int(p1_y//tile)][int(p1_x//tile)]
+        next_chunk_x = map[int(p1_y//tile)][int((p1_x+p1_vel_x+dx)//tile)]
+        next_chunk_y = map[int((p1_y+p1_vel_y+dy)//tile)][int(p1_x//tile)]
         if keys[py.K_a]:
-            if map[int(p1_y//tile)][int(p1_x//tile)] not in (1, 2):
+            if chunk not in (1, 2):
                 p1_angle -= p1_turn
         elif keys[py.K_d]:
-            if map[int(p1_y//tile)][int(p1_x//tile)] not in (1, 2):
+            if chunk not in (1, 2):
                 p1_angle += p1_turn
         if keys[py.K_w]:
-            if map[int(p1_y//tile)][int((p1_x+p1_vel_x+dx)//tile)] == 3:
+            if next_chunk_x == 3:
                 p1_vel_x += dx/2 * p1_accel
             else:
                 p1_vel_x += dx * p1_accel
-            if map[int((p1_y+p1_vel_y+dy)//tile)][int(p1_x//tile)] == 3:
+            if next_chunk_y == 3:
                 p1_vel_y += dy/2 * p1_accel
             else:
                 p1_vel_y += dy * p1_accel
         elif keys[py.K_s]:
             p1_vel_x -= dx/10
             p1_vel_y -= dy/10
-        if map[int(p1_y//tile)][int((p1_x+p1_vel_x+dx)//tile)] not in (1, 2):
+        if next_chunk_x not in (1, 2):
             p1_x += p1_vel_x
         else:
             p1_vel_x = 0
-        if map[int((p1_y+p1_vel_y+dy)//tile)][int(p1_x//tile)] not in (1, 2):
+        if next_chunk_y not in (1, 2):
             p1_y += p1_vel_y
         else:
             p1_vel_y = 0
         p1_vel_x *= 0.95
         p1_vel_y *= 0.95
     if gamestate_2 == 'playing':
-        dx = math.cos(p2_angle) * 3 * p2_speed
-        dy = math.sin(p2_angle) * 3 * p2_speed
+        dx = math.cos(p2_angle) * 1 * p1_speed
+        dy = math.sin(p2_angle) * 1 * p1_speed
+        chunk = map[int(p2_y//tile)][int(p2_x//tile)]
+        next_chunk_x = map[int(p2_y//tile)][int((p2_x+p2_vel_x+dx)//tile)]
+        next_chunk_y = map[int((p2_y+p2_vel_y+dy)//tile)][int(p2_x//tile)]
         if keys[py.K_LEFT]:
-            if map[int(p2_y//tile)][int(p2_x//tile)] not in (1, 2):
+            if chunk not in (1, 2):
                 p2_angle -= p2_turn
         elif keys[py.K_RIGHT]:
-            if map[int(p2_y//tile)][int(p2_x//tile)] not in (1, 2):
+            if chunk not in (1, 2):
                 p2_angle += p2_turn
         if keys[py.K_UP]:
-            if map[int(p2_y//tile)][int((p2_x+dx)//tile)] not in (1, 2):
-                if map[int(p2_y//tile)][int((p2_x+dx)//tile)] == 3:
-                    p2_x += dx/2
-                else:
-                    p2_x += dx
-            if map[int((p2_y+dy)//tile)][int(p2_x//tile)] not in (1, 2):
-                if map[int((p2_y+dy)//tile)][int(p2_x//tile)] == 3:
-                    p2_y += dy/2
-                else:
-                    p2_y += dy
+            if next_chunk_x == 3:
+                p2_vel_x += dx/2 * p2_accel
+            else:
+                p2_vel_x += dx * p2_accel
+            if next_chunk_y == 3:
+                p2_vel_y += dy/2 * p2_accel
+            else:
+                p2_vel_y += dy * p2_accel
         elif keys[py.K_DOWN]:
-            if map[int(p2_y//tile)][int((p2_x-dx)//tile)] not in (1, 2):
-                if map[int(p2_y//tile)][int((p2_x-dx)//tile)] == 3:
-                    p2_x -= dx/2
-                else:
-                    p2_x -= dx
-            if map[int((p2_y-dy)//tile)][int(p2_x//tile)] not in (1, 2):
-                if map[int((p2_y-dy)//tile)][int(p2_x//tile)] == 3:
-                    p2_y -= dy/2
-                else:
-                    p2_y -= dy
+            p2_vel_x -= dx/10
+            p2_vel_y -= dy/10
+        if next_chunk_x not in (1, 2):
+            p2_x += p2_vel_x
+        else:
+            p2_vel_x = 0
+        if next_chunk_y not in (1, 2):
+            p2_y += p2_vel_y
+        else:
+            p2_vel_y = 0
+        p2_vel_x *= 0.95
+        p2_vel_y *= 0.95
     
 
     py.draw.rect(p1_screen, ground, (0, height // 2, width // 2, height // 2))
