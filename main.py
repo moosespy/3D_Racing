@@ -138,11 +138,11 @@ while run:
         if keys[py.K_w]:
             if next_chunk_x == 3:
                 p1_vel_x += dx/2 * p1_accel
-            else:
+            elif next_chunk_x == 0:
                 p1_vel_x += dx * p1_accel
             if next_chunk_y == 3:
                 p1_vel_y += dy/2 * p1_accel
-            else:
+            elif next_chunk_y == 0:
                 p1_vel_y += dy * p1_accel
         elif keys[py.K_s]:
             p1_vel_x -= dx/10
@@ -150,11 +150,11 @@ while run:
         if next_chunk_x not in (1, 2):
             p1_x += p1_vel_x
         else:
-            p1_vel_x = 0
+            p1_vel_x *= -0.5
         if next_chunk_y not in (1, 2):
             p1_y += p1_vel_y
         else:
-            p1_vel_y = 0
+            p1_vel_y *= -0.5
         p1_vel_x *= 0.95
         p1_vel_y *= 0.95
     if gamestate_2 == 'playing':
