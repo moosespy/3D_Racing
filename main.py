@@ -126,35 +126,32 @@ while run:
     if gamestate_1 == 'playing':
         dx = math.cos(p1_angle) * 1 * p1_speed
         dy = math.sin(p1_angle) * 1 * p1_speed
+        right_x = -dy
+        right_y = dx
         chunk = map[int(p1_y//tile)][int(p1_x//tile)]
+        grip = 0.5 if chunk == 3 else 1.0
         next_chunk_x = map[int(p1_y//tile)][int((p1_x+p1_vel_x+dx)//tile)]
         next_chunk_y = map[int((p1_y+p1_vel_y+dy)//tile)][int(p1_x//tile)]
-        if keys[py.K_a]:
-            if chunk not in (1, 2):
-                p1_angle -= p1_turn
-        elif keys[py.K_d]:
-            if chunk not in (1, 2):
-                p1_angle += p1_turn
         if keys[py.K_w]:
-            if next_chunk_x == 3:
-                p1_vel_x += dx/2 * p1_accel
-            elif next_chunk_x == 0:
-                p1_vel_x += dx * p1_accel
-            if next_chunk_y == 3:
-                p1_vel_y += dy/2 * p1_accel
-            elif next_chunk_y == 0:
-                p1_vel_y += dy * p1_accel
+            p1_vel_x += dx * p1_accel * grip
+            p1_vel_y += dy * p1_accel * grip
         elif keys[py.K_s]:
-            p1_vel_x -= dx/10
-            p1_vel_y -= dy/10
+            p1_vel_x -= dx * p1_accel * grip * 0.1
+            p1_vel_y -= dy * p1_accel * grip * 0.1
+        current_speed = math.hypot(p1_vel_x, p1_vel_y)
+        if current_speed > 0.2:
+            if keys[py.K_a]:
+                p1_angle -= p1_turn
+            elif keys[py.K_d]:
+                p1_angle += p1_turn
         if next_chunk_x not in (1, 2):
             p1_x += p1_vel_x
         else:
-            p1_vel_x *= -0.5
+            p1_vel_x *= -0.4
         if next_chunk_y not in (1, 2):
             p1_y += p1_vel_y
         else:
-            p1_vel_y *= -0.5
+            p1_vel_y *= -0.4
         p1_vel_x *= 0.95
         p1_vel_y *= 0.95
     if gamestate_2 == 'playing':
