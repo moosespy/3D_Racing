@@ -140,10 +140,12 @@ while run:
             p1_vel_y -= dy * p1_accel * grip * 0.1
         current_speed = math.hypot(p1_vel_x, p1_vel_y)
         if current_speed > 0.2:
+            dot = p1_vel_x * dx + p1_vel_y * dy
+            direction = 1 if dot >= 0 else -1
             if keys[py.K_a]:
-                p1_angle -= p1_turn
+                p1_angle -= p1_turn * direction
             elif keys[py.K_d]:
-                p1_angle += p1_turn
+                p1_angle += p1_turn * direction
         if next_chunk_x not in (1, 2):
             p1_x += p1_vel_x
         else:
