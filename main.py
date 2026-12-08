@@ -23,21 +23,22 @@ wall = [255, 30, 0]
 ground = [128, 128, 128]
 sky = [118, 214, 255]
 black = [0, 0, 0]
+gravel = [210, 195, 165]
 
 map = [
     [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-    [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
-    [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
-    [1, 0, 0, 0, 1, 1, 1, 0, 0, 0, 1],
-    [1, 0, 0, 0, 1, 1, 1, 0, 0, 0, 1],
-    [1, 0, 0, 0, 1, 1, 1, 0, 0, 0, 1],
-    [1, 0, 0, 0, 1, 1, 1, 0, 0, 0, 1],
+    [1, 3, 3, 3, 0, 0, 0, 3, 3, 3, 1],
+    [1, 3, 3, 3, 0, 0, 0, 0, 3, 3, 1],
+    [1, 3, 3, 3, 1, 1, 1, 0, 0, 3, 1],
+    [1, 3, 3, 0, 1, 1, 1, 0, 0, 3, 1],
+    [1, 3, 3, 0, 1, 1, 1, 0, 0, 3, 1],
+    [1, 3, 0, 0, 1, 1, 1, 0, 0, 0, 1],
     [1, 0, 0, 0, 1, 1, 1, 0, 0, 0, 1],
     [1, 0, 0, 0, 1, 1, 1, 0, 0, 0, 1],
     [1, 1, 0, 0, 1, 1, 1, 0, 0, 0, 1],
     [1, 0, 0, 1, 1, 1, 1, 0, 0, 0, 1],
-    [1, 1, 0, 0, 1, 1, 1, 0, 0, 0, 1],
-    [1, 0, 0, 1, 1, 1, 1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1, 1, 1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1, 1, 1, 0, 0, 0, 1],
     [1, 1, 0, 0, 1, 1, 1, 1, 0, 0, 1],
     [1, 0, 0, 1, 1, 1, 1, 1, 1, 0, 1],
     [1, 0, 0, 0, 1, 1, 1, 0, 0, 0, 1],
@@ -58,7 +59,7 @@ map = [
 ]
 
 p1_x, p1_y = (random.randint(1, len(map[0]) - 1) + 0.5) * tile, (random.randint(1, len(map) - 1) + 0.5) * tile
-p1_x, p1_y = 1.5 * tile, 1.5 * tile
+p1_x, p1_y = 2.5 * tile, 8.5 * tile
 p1_angle = 0.0 * math.pi/180
 p1_speed = 1
 p1_accel = 0.75
@@ -100,7 +101,7 @@ def raycast(screen, p_angle, p_x, p_y):
             if map[row][col] != 3 and floor_start is not None:
                 if floor_y < floor_start:
                     if floor_y < last_floor_y:
-                        py.draw.rect(screen, (int(max(web[0] - (cdepth/color_adjust), 0)), int(max(web[1] - (cdepth/color_adjust), 0)), int(max(web[2] - (cdepth/color_adjust), 0))), (ray * scale, floor_y, scale + 1, floor_start - floor_y))
+                        py.draw.rect(screen, (int(max(gravel[0] - (cdepth/color_adjust), 0)), int(max(gravel[1] - (cdepth/color_adjust), 0)), int(max(gravel[2] - (cdepth/color_adjust), 0))), (ray * scale, floor_y, scale + 1, floor_start - floor_y))
                     floor_start = None
             if map[row][col] == 1:
                 py.draw.rect(screen, (int(max(wall[0] - (cdepth/color_adjust), 0)), int(max(wall[1] - (cdepth/color_adjust), 0)), int(max(wall[2] - (cdepth/color_adjust), 0))), (ray * scale, (height - proj_height) // 2, scale + 1, proj_height))
@@ -147,7 +148,7 @@ while run:
         forward_speed = p1_vel_x * dx + p1_vel_y * dy
         lateral_speed = p1_vel_x * right_x + p1_vel_y * right_y
         forward_speed *= 0.98
-        lateral_speed *= 0.85
+        lateral_speed *= 0.85 if chunk == 0 else 0.94
         p1_vel_x = (dx * forward_speed) + (right_x * lateral_speed)
         p1_vel_y = (dy * forward_speed) + (right_y * lateral_speed)
         next_chunk_x = map[int(p1_y//tile)][int((p1_x+p1_vel_x+dx)//tile)]
