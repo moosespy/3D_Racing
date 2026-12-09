@@ -7,6 +7,8 @@ py.init()
 width = 1000
 height = 500
 screen = py.display.set_mode((width, height))
+p1_screen = py.Surface((width/2, height))
+p2_screen = py.Surface((width/2, height))
 
 fov = math.pi / 3
 num_rays = 150
@@ -14,10 +16,9 @@ delta_angle = fov/num_rays
 scale = width // num_rays
 tile = 64
 vsmem = 4
-p1_screen = py.Surface((width/2, height))
-p2_screen = py.Surface((width/2, height))
 
 clock = py.time.Clock()
+font = py.font.SysFont(None, 35)
 
 wall = [255, 30, 0]
 ground = [128, 128, 128]
@@ -67,6 +68,7 @@ p1_turn = 0.04
 p1_accel = 0.75
 p1_vel_x = 0
 p1_vel_y = 0
+p1_damage = 0
 p2_x, p2_y = 8.5 * tile, 3.5 * tile
 p2_angle = 90.0 * math.pi/180
 p2_speed = 1
@@ -74,6 +76,7 @@ p2_turn = 0.04
 p2_accel = 0.75
 p2_vel_x = 0
 p2_vel_y = 0
+p2_damage = 0
 
 gamestate_1 = 'playing'
 gamestate_2 = 'playing'
@@ -130,7 +133,7 @@ def render_player(screen, px, p_y, p_angle, px2, py2, color, wall_distances):
                 py.draw.rect(screen, color, (ray * scale, screen_y - slice_h / 2, scale + 1, slice_h))
 
 
-def move_player(angle, speed, x, y, accel, vel_x, vel_y, turn, up, down, right, left):
+def move_player(angle, speed, x, y, accel, vel_x, vel_y, turn, damage, up, down, right, left):
     dx = math.cos(angle) * speed
     dy = math.sin(angle) * speed
     right_x = -dy
@@ -163,11 +166,13 @@ def move_player(angle, speed, x, y, accel, vel_x, vel_y, turn, up, down, right, 
         x += vel_x
     else:
         vel_x *= -0.4
+        damage += current_speed
     if next_chunk_y not in (1, 2):
         y += vel_y
     else:
         vel_y *= -0.4
-    return x, y, angle, vel_x, vel_y
+        damage += current_speed
+    return x, y, angle, vel_x, vel_y, damage
 run = True
 while run:
     for event in py.event.get():
@@ -176,9 +181,9 @@ while run:
     keys = py.key.get_pressed()
 
     if gamestate_1 == 'playing':
-        p1_x, p1_y, p1_angle, p1_vel_x, p1_vel_y = move_player(p1_angle, p1_speed, p1_x, p1_y, p1_accel, p1_vel_x, p1_vel_y, p1_turn, py.K_w, py.K_s, py.K_d, py.K_a)
+        p1_x, p1_y, p1_angle, p1_vel_x, p1_vel_y, p1_damage = move_player(p1_angle, p1_speed, p1_x, p1_y, p1_accel, p1_vel_x, p1_vel_y, p1_turn, p1_damage, py.K_w, py.K_s, py.K_d, py.K_a)
     if gamestate_2 == 'playing':
-        p2_x, p2_y, p2_angle, p2_vel_x, p2_vel_y = move_player(p2_angle, p2_speed, p2_x, p2_y, p2_accel, p2_vel_x, p2_vel_y, p2_turn, py.K_UP, py.K_DOWN, py.K_RIGHT, py.K_LEFT)
+        p2_x, p2_y, p2_angle, p2_vel_x, p2_vel_y, p2_damage = move_player(p2_angle, p2_speed, p2_x, p2_y, p2_accel, p2_vel_x, p2_vel_y, p2_turn, p2_damage, py.K_UP, py.K_DOWN, py.K_RIGHT, py.K_LEFT)
 
     py.draw.rect(p1_screen, ground, (0, height // 2, width // 2, height // 2))
     py.draw.rect(p2_screen, ground, (0, height // 2, width // 2, height // 2))
@@ -188,7 +193,10 @@ while run:
     wall_distances_2 = raycast(p2_screen, p2_angle, p2_x, p2_y)
     render_player(p1_screen, p1_x, p1_y, p1_angle, p2_x, p2_y, p2_color, wall_distances_1)
     render_player(p2_screen, p2_x, p2_y, p2_angle, p1_x, p1_y, p1_color, wall_distances_2)
-
+    damage_text1 = font.render(f"Damage: {round(p1_damage, 2)}", True, black)
+    damage_text2 = font.render(f"Damage: {round(p2_damage, 2)}", True, black)
+    p1_screen.blit(damage_text1, (10, 10))
+    p2_screen.blit(damage_text2, (10, 10))
     screen.blit(p1_screen, (0, 0))
     screen.blit(p2_screen, (width//2, 0))
     py.draw.line(screen, black, (width//2, 0), (width//2, height), width=2)
