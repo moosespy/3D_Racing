@@ -24,6 +24,8 @@ ground = [128, 128, 128]
 sky = [118, 214, 255]
 black = [0, 0, 0]
 gravel = [210, 195, 165]
+p1_color = [255, 128, 0]
+p2_color = [0, 128, 255]
 
 map = [
     [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
@@ -108,6 +110,25 @@ def raycast(screen, p_angle, p_x, p_y):
                 last_floor_y = floor_y
         wall_distances.append(wall_distance)
     return wall_distances    
+def render_player(screen, px, p_y, p_angle, px2, py2, color, wall_distances):
+    dx = px2 - px
+    dy = py2 - p_y
+    dist = math.hypot(dx, dy)
+    angle = math.atan2(dy, dx)
+    angle = (angle - p_angle + math.pi) % (2 * math.pi) - math.pi
+    dist = dist * math.cos(angle)
+    player_size = min(height, (tile * height / 2) / (dist + 0.0001))
+    screen_x = (0.5 + angle / fov) * width
+    screen_y = height // 2 + player_size * 0.5
+    start_ray = int((screen_x - player_size / 2) // scale)
+    end_ray = int((screen_x + player_size / 2) // scale)
+    for ray in range(max(0, start_ray), min(num_rays, end_ray + 1)):
+        if dist < wall_distances[ray]:
+            norm_x = ((ray * scale) - screen_x) / (player_size / 2 + 0.0001)
+            if abs(norm_x) <= 1.0:
+                slice_h = player_size * math.sqrt(1 - norm_x ** 2)
+                py.draw.rect(screen, color, (ray * scale, screen_y - slice_h / 2, scale + 1, slice_h))
+
 
 def move_player(angle, speed, x, y, accel, vel_x, vel_y, turn, up, down, right, left):
     dx = math.cos(angle) * speed
@@ -165,6 +186,8 @@ while run:
     py.draw.rect(p2_screen, sky, (0, 0, width//2, height//2))
     wall_distances_1 = raycast(p1_screen, p1_angle, p1_x, p1_y)
     wall_distances_2 = raycast(p2_screen, p2_angle, p2_x, p2_y)
+    render_player(p1_screen, p1_x, p1_y, p1_angle, p2_x, p2_y, p2_color, wall_distances_1)
+    render_player(p2_screen, p2_x, p2_y, p2_angle, p1_x, p1_y, p1_color, wall_distances_2)
 
     screen.blit(p1_screen, (0, 0))
     screen.blit(p2_screen, (width//2, 0))
