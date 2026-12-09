@@ -180,9 +180,9 @@ while run:
             run = False
     keys = py.key.get_pressed()
 
-    if gamestate_1 == 'playing':
+    if gamestate_1 == 'playing' and p1_damage < 100:
         p1_x, p1_y, p1_angle, p1_vel_x, p1_vel_y, p1_damage = move_player(p1_angle, p1_speed, p1_x, p1_y, p1_accel, p1_vel_x, p1_vel_y, p1_turn, p1_damage, py.K_w, py.K_s, py.K_d, py.K_a)
-    if gamestate_2 == 'playing':
+    if gamestate_2 == 'playing' and p2_damage < 100:
         p2_x, p2_y, p2_angle, p2_vel_x, p2_vel_y, p2_damage = move_player(p2_angle, p2_speed, p2_x, p2_y, p2_accel, p2_vel_x, p2_vel_y, p2_turn, p2_damage, py.K_UP, py.K_DOWN, py.K_RIGHT, py.K_LEFT)
 
     py.draw.rect(p1_screen, ground, (0, height // 2, width // 2, height // 2))
@@ -193,8 +193,14 @@ while run:
     wall_distances_2 = raycast(p2_screen, p2_angle, p2_x, p2_y)
     render_player(p1_screen, p1_x, p1_y, p1_angle, p2_x, p2_y, p2_color, wall_distances_1)
     render_player(p2_screen, p2_x, p2_y, p2_angle, p1_x, p1_y, p1_color, wall_distances_2)
-    damage_text1 = font.render(f"Damage: {round(p1_damage, 2)}", True, black)
-    damage_text2 = font.render(f"Damage: {round(p2_damage, 2)}", True, black)
+    if p1_damage < 100:
+        damage_text1 = font.render(f"Damage: {round(p1_damage, 2)}", True, black)
+    else:
+        damage_text1 = font.render(f"Car too damaged to continue.", True, black)
+    if p2_damage < 100:
+        damage_text2 = font.render(f"Damage: {round(p2_damage, 2)}", True, black)
+    else:
+        damage_text2 = font.render(f"Car too damaged to continue.", True, black)
     p1_screen.blit(damage_text1, (10, 10))
     p2_screen.blit(damage_text2, (10, 10))
     screen.blit(p1_screen, (0, 0))
