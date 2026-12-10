@@ -157,7 +157,7 @@ def move_player(angle, speed, x, y, accel, vel_x, vel_y, turn, damage, up, down,
     forward_speed = vel_x * dx + vel_y * dy
     lateral_speed = vel_x * right_x + vel_y * right_y
     forward_speed *= 0.98
-    lateral_speed *= 0.85 if chunk == 0 else 0.94
+    lateral_speed *= (0.85 + damage/1000) if chunk == 0 else (0.94 + damage/1000)
     vel_x = (dx * forward_speed) + (right_x * lateral_speed)
     vel_y = (dy * forward_speed) + (right_y * lateral_speed)
     next_chunk_x = map[int(y//tile)][int((x+vel_x+dx)//tile)]
