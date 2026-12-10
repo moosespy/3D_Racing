@@ -23,6 +23,7 @@ font = py.font.SysFont(None, 35)
 wall = [255, 30, 0]
 wall_2 = [0, 30, 255]
 ground = [128, 128, 128]
+finish = [0, 0, 0]
 sky = [118, 214, 255]
 black = [0, 0, 0]
 gravel = [210, 195, 165]
@@ -42,14 +43,15 @@ map = [
     [ 2, 0, 0, 0, 0, 3, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 3, 0, 0, 0, 0, 1 ],
     [ 1, 0, 0, 0, 0, 3, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3, 0, 0, 0, 0, 2 ],
     [ 2, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 1 ],
-    [ 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 2 ],
-    [ 2, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 1 ],
-    [ 1, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 2 ],
+    [ 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 2 ],
+    [ 2, 3, 3, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 1 ],
+    [ 1, 3, 3, 3, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 2 ],
     [ 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1 ]
 ]
 
 
 p1_x, p1_y = 2.5 * tile, 6.5 * tile
+p1_start = (p1_x, p1_y)
 p1_angle = -90.0 * math.pi/180
 p1_speed = 1
 p1_turn = 0.04
@@ -58,6 +60,7 @@ p1_vel_x = 0
 p1_vel_y = 0
 p1_damage = 0
 p2_x, p2_y = 8.5 * tile, 3.5 * tile
+p2_start = (p2_x, p2_y)
 p2_angle = 90.0 * math.pi/180
 p2_speed = 1
 p2_turn = 0.04
@@ -97,8 +100,11 @@ def raycast(screen, p_angle, p_x, p_y):
             elif map[row][col] == 3:
                 if floor_y < last_floor_y:
                     py.draw.rect(screen, (int(max(gravel[0] - (cdepth/color_adjust), 0)), int(max(gravel[1] - (cdepth/color_adjust), 0)), int(max(gravel[2] - (cdepth/color_adjust), 0))), (ray * scale, floor_y, scale + 1, last_floor_y - floor_y))
+            elif map[row][col] == 4:
+                if floor_y < last_floor_y:
+                    py.draw.rect(screen, (int(max(finish[0] - (cdepth/color_adjust), 0)), int(max(finish[1] - (cdepth/color_adjust), 0)), int(max(finish[2] - (cdepth/color_adjust), 0))), (ray * scale, floor_y, scale + 1, last_floor_y - floor_y))
             if floor_y < last_floor_y:
-                last_floor_y = floor_y
+                last_floor_y = floor_y            
         wall_distances.append(wall_distance)
     return wall_distances    
 def render_player(screen, px, p_y, p_angle, px2, py2, color, wall_distances):
@@ -119,7 +125,6 @@ def render_player(screen, px, p_y, p_angle, px2, py2, color, wall_distances):
             if abs(norm_x) <= 1.0:
                 slice_h = player_size * math.sqrt(1 - norm_x ** 2)
                 py.draw.rect(screen, color, (ray * scale, screen_y - slice_h / 2, scale + 1, slice_h))
-
 
 def move_player(angle, speed, x, y, accel, vel_x, vel_y, turn, damage, up, down, right, left):
     dx = math.cos(angle) * speed
@@ -161,11 +166,15 @@ def move_player(angle, speed, x, y, accel, vel_x, vel_y, turn, damage, up, down,
         vel_y *= -0.4
         damage += current_speed
     return x, y, angle, vel_x, vel_y, damage
+start_time = py.time.get_ticks()
+elapsed_time = 0
+counter = 0
 run = True
 while run:
     for event in py.event.get():
         if event.type == py.QUIT:
             run = False
+    counter += 1
     keys = py.key.get_pressed()
 
     if gamestate_1 == 'playing' and p1_damage < 100:
@@ -193,6 +202,10 @@ while run:
     wall_distances_2 = raycast(p2_screen, p2_angle, p2_x, p2_y)
     render_player(p1_screen, p1_x, p1_y, p1_angle, p2_x, p2_y, p2_color, wall_distances_1)
     render_player(p2_screen, p2_x, p2_y, p2_angle, p1_x, p1_y, p1_color, wall_distances_2)
+    elapsed_time = py.time.get_ticks() - start_time
+    minutes = elapsed_time // 60000
+    seconds = (elapsed_time % 60000) / 1000
+    time_text1 = font.render(f"Time:{minutes:2}:{seconds:2}", True, black)
     if p1_damage < 100:
         damage_text1 = font.render(f"Damage: {round(p1_damage, 2)}", True, black)
     else:
@@ -203,8 +216,9 @@ while run:
         damage_text2 = font.render(f"Car too damaged to continue.", True, black)
     if gamestate_1 == 'setup':
         p1_screen.blit(setup_text, (20, 50))
-    p1_screen.blit(damage_text1, (10, 10))
-    p2_screen.blit(damage_text2, (10, 10))
+    p1_screen.blit(time_text1, (10, 10))
+    p1_screen.blit(damage_text1, (10, height - 50))
+    p2_screen.blit(damage_text2, (10, height - 50))
     screen.blit(p1_screen, (0, 0))
     screen.blit(p2_screen, (width//2, 0))
     py.draw.line(screen, black, (width//2, 0), (width//2, height), width=2)
