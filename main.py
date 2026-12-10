@@ -21,6 +21,7 @@ clock = py.time.Clock()
 font = py.font.SysFont(None, 35)
 
 wall = [255, 30, 0]
+wall_2 = [0, 30, 255]
 ground = [128, 128, 128]
 sky = [118, 214, 255]
 black = [0, 0, 0]
@@ -29,37 +30,24 @@ p1_color = [255, 128, 0]
 p2_color = [0, 128, 255]
 
 map = [
-    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-    [1, 3, 3, 3, 0, 0, 0, 3, 3, 3, 1],
-    [1, 3, 3, 3, 0, 0, 0, 0, 3, 3, 1],
-    [1, 3, 3, 3, 1, 1, 1, 0, 0, 3, 1],
-    [1, 3, 3, 0, 1, 1, 1, 0, 0, 3, 1],
-    [1, 3, 3, 0, 1, 1, 1, 0, 0, 3, 1],
-    [1, 3, 0, 0, 1, 1, 1, 0, 0, 0, 1],
-    [1, 0, 0, 0, 1, 1, 1, 0, 0, 0, 1],
-    [1, 0, 0, 0, 1, 1, 1, 1, 0, 0, 1],
-    [1, 1, 0, 0, 1, 1, 1, 1, 1, 0, 1],
-    [1, 0, 0, 1, 1, 1, 1, 0, 0, 0, 1],
-    [1, 0, 0, 0, 1, 1, 1, 0, 0, 0, 1],
-    [1, 0, 0, 0, 1, 1, 1, 0, 0, 0, 1],
-    [1, 1, 0, 0, 1, 1, 1, 0, 0, 0, 1],
-    [1, 0, 0, 1, 1, 1, 1, 0, 0, 0, 1],
-    [1, 0, 0, 0, 1, 1, 1, 0, 0, 0, 1],
-    [1, 0, 0, 0, 1, 1, 1, 0, 0, 0, 1],
-    [1, 0, 0, 0, 1, 1, 1, 0, 0, 0, 1],
-    [1, 0, 0, 0, 1, 1, 1, 0, 0, 1, 1],
-    [1, 0, 0, 0, 1, 1, 1, 0, 1, 1, 1],
-    [1, 0, 0, 0, 1, 1, 1, 0, 0, 0, 1],
-    [1, 0, 0, 0, 1, 1, 1, 0, 0, 0, 1],
-    [1, 0, 0, 0, 1, 1, 1, 0, 0, 0, 1],
-    [1, 0, 0, 0, 1, 1, 1, 0, 0, 0, 1],
-    [1, 0, 0, 0, 1, 1, 1, 0, 0, 0, 1],
-    [1, 0, 0, 0, 1, 1, 1, 0, 0, 0, 1],
-    [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
-    [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
-    [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
-    [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    [ 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2 ],
+    [ 2, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 1 ],
+    [ 1, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 2 ],
+    [ 2, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 1 ],
+    [ 1, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 2 ],
+    [ 2, 0, 0, 0, 0, 3, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 3, 0, 0, 0, 0, 1 ],
+    [ 1, 0, 0, 0, 0, 3, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3, 0, 0, 0, 0, 2 ],
+    [ 2, 0, 0, 0, 0, 3, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 3, 0, 0, 0, 0, 1 ],
+    [ 1, 0, 0, 0, 0, 3, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3, 0, 0, 0, 0, 2 ],
+    [ 2, 0, 0, 0, 0, 3, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 3, 0, 0, 0, 0, 1 ],
+    [ 1, 0, 0, 0, 0, 3, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3, 0, 0, 0, 0, 2 ],
+    [ 2, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 1 ],
+    [ 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 2 ],
+    [ 2, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 1 ],
+    [ 1, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 2 ],
+    [ 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1 ]
 ]
+
 
 p1_x, p1_y = 2.5 * tile, 6.5 * tile
 p1_angle = -90.0 * math.pi/180
@@ -104,7 +92,7 @@ def raycast(screen, p_angle, p_x, p_y):
                 py.draw.rect(screen, (int(max(wall[0] - (cdepth/color_adjust), 0)), int(max(wall[1] - (cdepth/color_adjust), 0)), int(max(wall[2] - (cdepth/color_adjust), 0))), (ray * scale, (height - proj_height) // 2, scale + 1, proj_height))
                 break
             elif map[row][col] == 2:
-                py.draw.rect(screen, (int(max(hay[0] - (cdepth/color_adjust), 0)), int(max(hay[1] - (cdepth/color_adjust), 0)), int(max(hay[2] - (cdepth/color_adjust), 0))), (ray * scale, (height - proj_height) // 2, scale + 1, proj_height))
+                py.draw.rect(screen, (int(max(wall_2[0] - (cdepth/color_adjust), 0)), int(max(wall_2[1] - (cdepth/color_adjust), 0)), int(max(wall_2[2] - (cdepth/color_adjust), 0))), (ray * scale, (height - proj_height) // 2, scale + 1, proj_height))
                 break
             elif map[row][col] == 3:
                 if floor_y < last_floor_y:
@@ -182,8 +170,20 @@ while run:
 
     if gamestate_1 == 'playing' and p1_damage < 100:
         p1_x, p1_y, p1_angle, p1_vel_x, p1_vel_y, p1_damage = move_player(p1_angle, p1_speed, p1_x, p1_y, p1_accel, p1_vel_x, p1_vel_y, p1_turn, p1_damage, py.K_w, py.K_s, py.K_d, py.K_a)
+    if keys[py.K_c]:
+        gamestate_1 = 'setup'
     if gamestate_2 == 'playing' and p2_damage < 100:
         p2_x, p2_y, p2_angle, p2_vel_x, p2_vel_y, p2_damage = move_player(p2_angle, p2_speed, p2_x, p2_y, p2_accel, p2_vel_x, p2_vel_y, p2_turn, p2_damage, py.K_UP, py.K_DOWN, py.K_RIGHT, py.K_LEFT)
+    if gamestate_1 == 'setup':
+        setup_text = font.render("Press 'v' to exit car setup.", True, black)
+        if keys[py.K_1]:
+            p1_turn = 0.04
+            p1_speed = 1
+        elif keys[py.K_2]:
+            p1_turn = 0.06
+            p1_speed = 0.99
+        elif keys[py.K_v]:
+            gamestate_1 = 'playing'
 
     py.draw.rect(p1_screen, ground, (0, height // 2, width // 2, height // 2))
     py.draw.rect(p2_screen, ground, (0, height // 2, width // 2, height // 2))
@@ -201,6 +201,8 @@ while run:
         damage_text2 = font.render(f"Damage: {round(p2_damage, 2)}", True, black)
     else:
         damage_text2 = font.render(f"Car too damaged to continue.", True, black)
+    if gamestate_1 == 'setup':
+        p1_screen.blit(setup_text, (20, 50))
     p1_screen.blit(damage_text1, (10, 10))
     p2_screen.blit(damage_text2, (10, 10))
     screen.blit(p1_screen, (0, 0))
