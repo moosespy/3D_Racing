@@ -59,6 +59,8 @@ p1_accel = 0.75
 p1_vel_x = 0
 p1_vel_y = 0
 p1_damage = 0
+p1_best_lap = 'n'
+p1_on_finish = False
 p2_x, p2_y = 8.5 * tile, 3.5 * tile
 p2_start = (p2_x, p2_y)
 p2_angle = 90.0 * math.pi/180
@@ -68,6 +70,8 @@ p2_accel = 0.75
 p2_vel_x = 0
 p2_vel_y = 0
 p2_damage = 0
+p2_best_lap = 'n'
+p2_on_finish = False
 
 gamestate_1 = 'playing'
 gamestate_2 = 'playing'
@@ -126,12 +130,22 @@ def render_player(screen, px, p_y, p_angle, px2, py2, color, wall_distances):
                 slice_h = player_size * math.sqrt(1 - norm_x ** 2)
                 py.draw.rect(screen, color, (ray * scale, screen_y - slice_h / 2, scale + 1, slice_h))
 
-def move_player(angle, speed, x, y, accel, vel_x, vel_y, turn, damage, up, down, right, left):
+def move_player(angle, speed, x, y, accel, vel_x, vel_y, turn, damage, start_time, time, best_lap, on_finish, up, down, right, left):
     dx = math.cos(angle) * speed
     dy = math.sin(angle) * speed
     right_x = -dy
     right_y = dx
     chunk = map[int(y//tile)][int(x//tile)]
+    if chunk == 4:
+        if not on_finish:
+            if best_lap == 'n':
+                best_lap = time
+            elif time < best_lap:
+                best_lap = time
+            start_time = py.time.get_ticks()
+            on_finish = True
+    else:
+        on_finish = False
     grip = 0.5 if chunk == 3 else 1.0
     if keys[up]:
         vel_x += dx * accel * grip
@@ -165,9 +179,11 @@ def move_player(angle, speed, x, y, accel, vel_x, vel_y, turn, damage, up, down,
     else:
         vel_y *= -0.4
         damage += current_speed
-    return x, y, angle, vel_x, vel_y, damage
-start_time = py.time.get_ticks()
-elapsed_time = 0
+    return x, y, angle, vel_x, vel_y, damage, start_time, best_lap, on_finish
+start_time1 = py.time.get_ticks()
+start_time2 = py.time.get_ticks()
+elapsed_time1 = 0
+elapsed_time2 = 0
 counter = 0
 run = True
 while run:
@@ -176,13 +192,18 @@ while run:
             run = False
     counter += 1
     keys = py.key.get_pressed()
-
+    elapsed_time1 = py.time.get_ticks() - start_time1
+    elapsed_time2 = py.time.get_ticks() - start_time2
+    minutes1 = elapsed_time1 // 60000
+    seconds1 = (elapsed_time1 % 60000) / 1000
+    minutes2 = elapsed_time2 // 60000
+    seconds2 = (elapsed_time2 % 60000) / 1000
     if gamestate_1 == 'playing' and p1_damage < 100:
-        p1_x, p1_y, p1_angle, p1_vel_x, p1_vel_y, p1_damage = move_player(p1_angle, p1_speed, p1_x, p1_y, p1_accel, p1_vel_x, p1_vel_y, p1_turn, p1_damage, py.K_w, py.K_s, py.K_d, py.K_a)
+        p1_x, p1_y, p1_angle, p1_vel_x, p1_vel_y, p1_damage, start_time1, p1_best_lap, p1_on_finish = move_player(p1_angle, p1_speed, p1_x, p1_y, p1_accel, p1_vel_x, p1_vel_y, p1_turn, p1_damage, start_time1, elapsed_time1, p1_best_lap, p1_on_finish, py.K_w, py.K_s, py.K_d, py.K_a)
     if keys[py.K_c]:
         gamestate_1 = 'setup'
     if gamestate_2 == 'playing' and p2_damage < 100:
-        p2_x, p2_y, p2_angle, p2_vel_x, p2_vel_y, p2_damage = move_player(p2_angle, p2_speed, p2_x, p2_y, p2_accel, p2_vel_x, p2_vel_y, p2_turn, p2_damage, py.K_UP, py.K_DOWN, py.K_RIGHT, py.K_LEFT)
+        p2_x, p2_y, p2_angle, p2_vel_x, p2_vel_y, p2_damage, start_time2, p2_best_lap, p2_on_finish = move_player(p2_angle, p2_speed, p2_x, p2_y, p2_accel, p2_vel_x, p2_vel_y, p2_turn, p2_damage, start_time2, elapsed_time2, p2_best_lap, p2_on_finish, py.K_UP, py.K_DOWN, py.K_RIGHT, py.K_LEFT)
     if gamestate_1 == 'setup':
         setup_text = font.render("Press 'v' to exit car setup.", True, black)
         if keys[py.K_1]:
@@ -202,10 +223,16 @@ while run:
     wall_distances_2 = raycast(p2_screen, p2_angle, p2_x, p2_y)
     render_player(p1_screen, p1_x, p1_y, p1_angle, p2_x, p2_y, p2_color, wall_distances_1)
     render_player(p2_screen, p2_x, p2_y, p2_angle, p1_x, p1_y, p1_color, wall_distances_2)
-    elapsed_time = py.time.get_ticks() - start_time
-    minutes = elapsed_time // 60000
-    seconds = (elapsed_time % 60000) / 1000
-    time_text1 = font.render(f"Time:{minutes:2}:{seconds:2}", True, black)
+    time_text1 = font.render(f"Time:{minutes1:2}:{seconds1:2}", True, black)
+    time_text2 = font.render(f"Time:{minutes2:2}:{seconds2:2}", True, black)
+    if p1_best_lap != 'n':
+        best_lap1 = font.render(f"Best lap: {p1_best_lap//60000}:{(p1_best_lap % 60000) / 1000}", True, black)
+    else:
+        best_lap1 = font.render("No time set", True, black)
+    if p2_best_lap != 'n':
+        best_lap2 = font.render(f"Best lap: {p2_best_lap//60000}:{(p2_best_lap % 60000) / 1000}", True, black)
+    else:
+        best_lap2 = font.render("No time set", True, black)
     if p1_damage < 100:
         damage_text1 = font.render(f"Damage: {round(p1_damage, 2)}", True, black)
     else:
@@ -217,6 +244,9 @@ while run:
     if gamestate_1 == 'setup':
         p1_screen.blit(setup_text, (20, 50))
     p1_screen.blit(time_text1, (10, 10))
+    p2_screen.blit(time_text2, (10, 10))
+    p1_screen.blit(best_lap1, (width/2-200, 10))
+    p2_screen.blit(best_lap2, (width/2-200, 10))
     p1_screen.blit(damage_text1, (10, height - 50))
     p2_screen.blit(damage_text2, (10, height - 50))
     screen.blit(p1_screen, (0, 0))
