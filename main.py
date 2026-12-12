@@ -291,10 +291,14 @@ while run:
         p1_screen.blit(aero_text1_1, (10, 80))
     if gamestate_2 == 'setup':
         p2_screen.blit(setup_text2, (10, 50))
+        p2_screen.blit(setup_text2_1, (10, 80))
+    elif gamestate_2 == 'aero':
+        p2_screen.blit(aero_text2, (10, 50))
+        p2_screen.blit(aero_text2_1, (10, 80))
     p1_screen.blit(time_text1, (10, 10))
     p2_screen.blit(time_text2, (10, 10))
-    p1_screen.blit(best_lap1, (width/2-200, 10))
-    p2_screen.blit(best_lap2, (width/2-200, 10))
+    p1_screen.blit(best_lap1, (width/2-250, 10))
+    p2_screen.blit(best_lap2, (width/2-250, 10))
     p1_screen.blit(damage_text1, (10, height - 50))
     p2_screen.blit(damage_text2, (10, height - 50))
     screen.blit(p1_screen, (0, 0))
