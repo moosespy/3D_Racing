@@ -38,6 +38,14 @@ map = [
     [ 1, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 2 ],
     [ 2, 0, 0, 0, 0, 3, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 3, 0, 0, 0, 0, 1 ],
     [ 1, 0, 0, 0, 0, 3, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3, 0, 0, 0, 0, 2 ],
+    [ 1, 0, 0, 0, 0, 3, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3, 0, 0, 0, 0, 2 ],
+    [ 1, 0, 0, 0, 0, 3, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3, 0, 0, 0, 0, 2 ],
+    [ 1, 0, 0, 0, 0, 3, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3, 0, 0, 0, 0, 2 ],
+    [ 1, 0, 0, 0, 0, 3, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3, 0, 0, 0, 0, 2 ],
+    [ 1, 0, 0, 0, 0, 3, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3, 0, 0, 0, 0, 2 ],
+    [ 1, 0, 0, 0, 0, 3, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3, 0, 0, 0, 0, 2 ],
+    [ 1, 0, 0, 0, 0, 3, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3, 0, 0, 0, 0, 2 ],
+    [ 1, 0, 0, 0, 0, 3, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3, 0, 0, 0, 0, 2 ],
     [ 2, 0, 0, 0, 0, 3, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 3, 0, 0, 0, 0, 1 ],
     [ 1, 0, 0, 0, 0, 3, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3, 0, 0, 0, 0, 2 ],
     [ 2, 0, 0, 0, 0, 3, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 3, 0, 0, 0, 0, 1 ],
@@ -53,8 +61,8 @@ map = [
 p1_x, p1_y = 2.5 * tile, 6.5 * tile
 p1_start = (p1_x, p1_y)
 p1_angle = -90.0 * math.pi/180
-p1_speed = 1
-p1_turn = 0.04
+p1_speed_aero = 1
+p1_turn_aero = 0.04
 p1_accel = 0.75
 p1_vel_x = 0
 p1_vel_y = 0
@@ -64,8 +72,8 @@ p1_on_finish = False
 p2_x, p2_y = 8.5 * tile, 3.5 * tile
 p2_start = (p2_x, p2_y)
 p2_angle = 90.0 * math.pi/180
-p2_speed = 1
-p2_turn = 0.04
+p2_speed_aero = 1
+p2_turn_aero = 0.04
 p2_accel = 0.75
 p2_vel_x = 0
 p2_vel_y = 0
@@ -192,28 +200,62 @@ while run:
             run = False
     counter += 1
     keys = py.key.get_pressed()
-    elapsed_time1 = py.time.get_ticks() - start_time1
-    elapsed_time2 = py.time.get_ticks() - start_time2
-    minutes1 = elapsed_time1 // 60000
-    seconds1 = (elapsed_time1 % 60000) / 1000
-    minutes2 = elapsed_time2 // 60000
-    seconds2 = (elapsed_time2 % 60000) / 1000
+
+    p1_speed = p1_speed_aero
+    p1_turn = p1_turn_aero
+    p2_speed = p2_speed_aero
+    p2_turn = p2_turn_aero
+
     if gamestate_1 == 'playing' and p1_damage < 100:
+        elapsed_time1 = py.time.get_ticks() - start_time1
+        minutes1 = elapsed_time1 // 60000
+        seconds1 = (elapsed_time1 % 60000) / 1000
         p1_x, p1_y, p1_angle, p1_vel_x, p1_vel_y, p1_damage, start_time1, p1_best_lap, p1_on_finish = move_player(p1_angle, p1_speed, p1_x, p1_y, p1_accel, p1_vel_x, p1_vel_y, p1_turn, p1_damage, start_time1, elapsed_time1, p1_best_lap, p1_on_finish, py.K_w, py.K_s, py.K_d, py.K_a)
-    if keys[py.K_c]:
-        gamestate_1 = 'setup'
+        if keys[py.K_c]:
+            gamestate_1 = 'setup'
     if gamestate_2 == 'playing' and p2_damage < 100:
+        elapsed_time2 = py.time.get_ticks() - start_time2
+        minutes2 = elapsed_time2 // 60000
+        seconds2 = (elapsed_time2 % 60000) / 1000
         p2_x, p2_y, p2_angle, p2_vel_x, p2_vel_y, p2_damage, start_time2, p2_best_lap, p2_on_finish = move_player(p2_angle, p2_speed, p2_x, p2_y, p2_accel, p2_vel_x, p2_vel_y, p2_turn, p2_damage, start_time2, elapsed_time2, p2_best_lap, p2_on_finish, py.K_UP, py.K_DOWN, py.K_RIGHT, py.K_LEFT)
+        if keys[py.K_n]:
+            gamestate_2 = 'setup'
     if gamestate_1 == 'setup':
-        setup_text = font.render("Press 'v' to exit car setup.", True, black)
-        if keys[py.K_1]:
-            p1_turn = 0.04
-            p1_speed = 1
-        elif keys[py.K_2]:
-            p1_turn = 0.06
-            p1_speed = 0.99
+        setup_text1 = font.render("Press 'v' to exit car setup.", True, black)
+        setup_text1_1 = font.render("Press 'q' to enter aero settings.", True, black)
+        if keys[py.K_q]:
+            gamestate_1 = 'aero'
         elif keys[py.K_v]:
             gamestate_1 = 'playing'
+    if gamestate_1 == 'aero':
+        aero_text1 = font.render("Press 'a' to exit aero settings.", True, black)
+        aero_text1_1 = font.render("Aero Settings: 1, 2", True, black)
+        if keys[py.K_1]:
+            p1_turn_aero = 0.04
+            p1_speed_aero = 1
+        elif keys[py.K_2]:
+            p1_turn_aero = 0.06
+            p1_speed_aero = 0.9998
+        elif keys[py.K_a]:
+            gamestate_1 = 'setup'
+    if gamestate_2 == 'setup':
+        setup_text2 = font.render("Press 'b' to exit car setup.", True, black)
+        setup_text2_1 = font.render("Press 'y' to enter aero settings.", True, black)
+        if keys[py.K_y]:
+            gamestate_2 = 'aero'
+        elif keys[py.K_b]:
+            gamestate_2 = 'playing'
+    if gamestate_2 == 'aero':
+        aero_text2 = font.render("Press 'h' to exit aero settings.", True, black)
+        aero_text2_1 = font.render("Aero Settings: 9, 0", True, black)
+        if keys[py.K_9]:
+            p2_turn_aero = 0.04
+            p2_speed_aero = 1
+        elif keys[py.K_0]:
+            p2_turn_aero = 0.06
+            p2_speed_aero = 0.9998
+        elif keys[py.K_h]:
+            gamestate_2 = 'setup'
 
     py.draw.rect(p1_screen, ground, (0, height // 2, width // 2, height // 2))
     py.draw.rect(p2_screen, ground, (0, height // 2, width // 2, height // 2))
@@ -242,7 +284,13 @@ while run:
     else:
         damage_text2 = font.render(f"Car too damaged to continue.", True, black)
     if gamestate_1 == 'setup':
-        p1_screen.blit(setup_text, (20, 50))
+        p1_screen.blit(setup_text1, (10, 50))
+        p1_screen.blit(setup_text1_1, (10, 80))
+    elif gamestate_1 == 'aero':
+        p1_screen.blit(aero_text1, (10, 50))
+        p1_screen.blit(aero_text1_1, (10, 80))
+    if gamestate_2 == 'setup':
+        p2_screen.blit(setup_text2, (10, 50))
     p1_screen.blit(time_text1, (10, 10))
     p2_screen.blit(time_text2, (10, 10))
     p1_screen.blit(best_lap1, (width/2-200, 10))
