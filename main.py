@@ -15,7 +15,7 @@ num_rays = 150
 delta_angle = fov/num_rays
 scale = width // num_rays
 tile = 64
-vsmem = 4
+vsmem = 9
 
 clock = py.time.Clock()
 font = py.font.SysFont(None, 35)
@@ -30,7 +30,7 @@ gravel = [210, 195, 165]
 p1_color = [255, 128, 0]
 p2_color = [0, 128, 255]
 
-map = [
+map1 = [
     [ 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2 ],
     [ 2, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 1 ],
     [ 1, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 2 ],
@@ -56,11 +56,44 @@ map = [
     [ 1, 3, 3, 3, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 2 ],
     [ 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1 ]
 ]
-
-
-p1_x, p1_y = 2.5 * tile, 6.5 * tile
-p1_start = (p1_x, p1_y)
-p1_angle = -90.0 * math.pi/180
+map2 = [
+    [ 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2 ],
+    [ 2, 1, 2, 1, 2, 1, 3, 3, 3, 1, 2, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 2, 1, 2, 1 ],
+    [ 1, 2, 1, 2, 3, 3, 3, 3, 3, 3, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 1, 2 ],
+    [ 2, 1, 2, 1, 3, 3, 3, 3, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 2, 1 ],
+    [ 1, 2, 1, 3, 3, 3, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 1, 2 ],
+    [ 2, 1, 2, 3, 3, 3, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 1 ],
+    [ 1, 2, 1, 3, 3, 0, 0, 0, 0, 0, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 3, 3, 3, 2 ],
+    [ 2, 1, 2, 3, 3, 0, 0, 0, 0, 1, 2, 1, 2, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 3, 3, 1 ],
+    [ 1, 2, 1, 3, 3, 0, 0, 0, 0, 0, 3, 3, 3, 3, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 3, 0, 0, 0, 0, 3, 3, 2 ],
+    [ 2, 1, 2, 1, 3, 0, 0, 0, 0, 0, 0, 3, 3, 3, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3, 0, 0, 0, 0, 3, 3, 1 ],
+    [ 1, 2, 1, 2, 1, 2, 0, 0, 0, 0, 0, 0, 3, 3, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 3, 3, 2 ],
+    [ 2, 1, 2, 1, 2, 1, 2, 0, 0, 0, 0, 0, 3, 3, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 3, 3, 1 ],
+    [ 1, 2, 1, 2, 1, 2, 1, 2, 3, 0, 0, 0, 3, 3, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 2 ],
+    [ 2, 1, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 3, 3, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 1 ],
+    [ 1, 2, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 3, 3, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 1, 2 ],
+    [ 2, 1, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 2, 1, 2, 1 ],
+    [ 1, 2, 3, 3, 0, 0, 0, 0, 0, 0, 0, 3, 1, 2, 1, 3, 3, 3, 3, 3, 3, 3, 1, 2, 1, 2, 3, 3, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 2, 1, 2, 1, 2 ],
+    [ 2, 3, 3, 3, 0, 0, 0, 0, 3, 3, 3, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 1, 3, 3, 0, 0, 0, 0, 0, 3, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1 ],
+    [ 1, 3, 3, 3, 0, 0, 0, 3, 3, 3, 1, 2, 3, 3, 3, 3, 0, 0, 0, 0, 3, 3, 3, 3, 3, 2, 3, 3, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 1, 2, 1, 2, 1, 2 ],
+    [ 2, 3, 3, 0, 0, 0, 0, 3, 3, 1, 2, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 1, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 2, 1, 2, 1 ],
+    [ 1, 3, 3, 0, 0, 0, 0, 3, 1, 2, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 2, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 2, 1, 2 ],
+    [ 2, 3, 3, 0, 0, 0, 3, 3, 2, 1, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 1, 2, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 1, 2, 1 ],
+    [ 1, 3, 3, 0, 0, 0, 3, 3, 1, 2, 3, 0, 0, 0, 0, 0, 0, 3, 3, 0, 0, 0, 0, 3, 3, 2, 1, 2, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 1, 2 ],
+    [ 2, 3, 3, 0, 0, 0, 0, 3, 2, 1, 3, 0, 0, 0, 0, 0, 3, 1, 3, 3, 0, 0, 0, 3, 3, 3, 2, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 3, 3, 3, 2, 1 ],
+    [ 1, 3, 3, 0, 0, 0, 0, 3, 1, 3, 3, 0, 0, 0, 0, 3, 3, 2, 3, 3, 0, 0, 0, 3, 3, 3, 3, 2, 1, 2, 1, 2, 1, 2, 2, 1, 2, 1, 2, 0, 0, 0, 0, 0, 3, 3, 1, 2 ],
+    [ 2, 3, 3, 0, 0, 0, 0, 0, 3, 3, 0, 0, 0, 0, 3, 3, 3, 1, 3, 3, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 3, 3, 2, 1 ],
+    [ 1, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 2, 3, 3, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 3, 3, 1, 2 ],
+    [ 2, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 2, 1, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 2, 1 ],
+    [ 1, 2, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 1, 2, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 1, 2 ],
+    [ 2, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 1, 2, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 2, 1 ],
+    [ 1, 2, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 1, 2, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 1, 2 ],
+    [ 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1 ]
+]
+maps = []
+maps.append(map1)
+maps.append(map2)
+map = maps[0]
 p1_speed_aero = 1
 p1_turn_aero = 0.04
 p1_accel = 0.75
@@ -69,9 +102,6 @@ p1_vel_y = 0
 p1_damage = 0
 p1_best_lap = 'n'
 p1_on_finish = False
-p2_x, p2_y = 8.5 * tile, 3.5 * tile
-p2_start = (p2_x, p2_y)
-p2_angle = 90.0 * math.pi/180
 p2_speed_aero = 1
 p2_turn_aero = 0.04
 p2_accel = 0.75
@@ -81,8 +111,8 @@ p2_damage = 0
 p2_best_lap = 'n'
 p2_on_finish = False
 
-gamestate_1 = 'playing'
-gamestate_2 = 'playing'
+gamestate_1 = 'menu'
+gamestate_2 = 'menu'
 
 def raycast(screen, p_angle, p_x, p_y):
     wall_distances = []
@@ -205,7 +235,24 @@ while run:
     p1_turn = p1_turn_aero
     p2_speed = p2_speed_aero
     p2_turn = p2_turn_aero
-
+    if gamestate_1 == 'menu':
+        menu_text = font.render("Choose a track: 1, 2", True, black)
+        if keys[py.K_1]:
+            map = maps[0]
+            gamestate_1 = 'playing'
+            gamestate_2 = 'playing'
+            p1_x, p1_y = 8.5 * tile, 20.5 * tile
+            p2_x, p2_y = 8.5 * tile, 22.5 * tile
+            p1_angle = 180.0 * math.pi/180
+            p2_angle = 180.0 * math.pi/180
+        elif keys[py.K_2]:
+            map = maps[1]
+            gamestate_1 = 'playing'
+            gamestate_2 = 'playing'
+            p1_x, p1_y = 13.5 * tile, 3.5 * tile
+            p2_x, p2_y = 12.5 * tile, 5.5 * tile
+            p1_angle = 0.0 * math.pi/180
+            p2_angle = 0.0 * math.pi/180
     if gamestate_1 == 'playing' and p1_damage < 100:
         elapsed_time1 = py.time.get_ticks() - start_time1
         minutes1 = elapsed_time1 // 60000
@@ -270,46 +317,51 @@ while run:
     py.draw.rect(p2_screen, ground, (0, height // 2, width // 2, height // 2))
     py.draw.rect(p1_screen, sky, (0, 0, width//2, height//2))
     py.draw.rect(p2_screen, sky, (0, 0, width//2, height//2))
-    wall_distances_1 = raycast(p1_screen, p1_angle, p1_x, p1_y)
-    wall_distances_2 = raycast(p2_screen, p2_angle, p2_x, p2_y)
-    render_player(p1_screen, p1_x, p1_y, p1_angle, p2_x, p2_y, p2_color, wall_distances_1)
-    render_player(p2_screen, p2_x, p2_y, p2_angle, p1_x, p1_y, p1_color, wall_distances_2)
-    time_text1 = font.render(f"Time:{minutes1:2}:{seconds1:2}", True, black)
-    time_text2 = font.render(f"Time:{minutes2:2}:{seconds2:2}", True, black)
-    if p1_best_lap != 'n':
-        best_lap1 = font.render(f"Best lap: {p1_best_lap//60000}:{(p1_best_lap % 60000) / 1000}", True, black)
-    else:
-        best_lap1 = font.render("No time set", True, black)
-    if p2_best_lap != 'n':
-        best_lap2 = font.render(f"Best lap: {p2_best_lap//60000}:{(p2_best_lap % 60000) / 1000}", True, black)
-    else:
-        best_lap2 = font.render("No time set", True, black)
-    if p1_damage < 100:
-        damage_text1 = font.render(f"Damage: {round(p1_damage, 2)}", True, black)
-    else:
-        damage_text1 = font.render(f"Car too damaged to continue.", True, black)
-    if p2_damage < 100:
-        damage_text2 = font.render(f"Damage: {round(p2_damage, 2)}", True, black)
-    else:
-        damage_text2 = font.render(f"Car too damaged to continue.", True, black)
-    if gamestate_1 == 'setup':
-        p1_screen.blit(setup_text1, (10, 50))
-        p1_screen.blit(setup_text1_1, (10, 80))
+    if gamestate_1 != 'menu':
+        wall_distances_1 = raycast(p1_screen, p1_angle, p1_x, p1_y)
+        wall_distances_2 = raycast(p2_screen, p2_angle, p2_x, p2_y)
+        render_player(p1_screen, p1_x, p1_y, p1_angle, p2_x, p2_y, p2_color, wall_distances_1)
+        render_player(p2_screen, p2_x, p2_y, p2_angle, p1_x, p1_y, p1_color, wall_distances_2)
+    if gamestate_1 == 'menu':
+        p1_screen.blit(menu_text, (10, 10))
+    elif gamestate_1 == 'setup':
+        p1_screen.blit(setup_text1, (10, 10))
+        p1_screen.blit(setup_text1_1, (10, 40))
     elif gamestate_1 == 'aero':
-        p1_screen.blit(aero_text1, (10, 50))
-        p1_screen.blit(aero_text1_1, (10, 80))
+        p1_screen.blit(aero_text1, (10, 10))
+        p1_screen.blit(aero_text1_1, (10, 40))
+    elif gamestate_1 == 'playing':
+        time_text1 = font.render(f"Time:{minutes1:2}:{seconds1:2}", True, black)
+        p1_screen.blit(time_text1, (10, 10))
+        if p1_best_lap != 'n':
+            best_lap1 = font.render(f"Best lap: {p1_best_lap//60000}:{(p1_best_lap % 60000) / 1000}", True, black)
+        else:
+            best_lap1 = font.render("No time set", True, black)
+        p1_screen.blit(best_lap1, (width/2-250, 10))
+        if p1_damage < 100:
+            damage_text1 = font.render(f"Damage: {round(p1_damage, 2)}", True, black)
+        else:
+            damage_text1 = font.render(f"Car too damaged to continue.", True, black)
+        p1_screen.blit(damage_text1, (10, height - 50))
     if gamestate_2 == 'setup':
         p2_screen.blit(setup_text2, (10, 50))
         p2_screen.blit(setup_text2_1, (10, 80))
     elif gamestate_2 == 'aero':
         p2_screen.blit(aero_text2, (10, 50))
         p2_screen.blit(aero_text2_1, (10, 80))
-    p1_screen.blit(time_text1, (10, 10))
-    p2_screen.blit(time_text2, (10, 10))
-    p1_screen.blit(best_lap1, (width/2-250, 10))
-    p2_screen.blit(best_lap2, (width/2-250, 10))
-    p1_screen.blit(damage_text1, (10, height - 50))
-    p2_screen.blit(damage_text2, (10, height - 50))
+    elif gamestate_2 == 'playing':
+        time_text2 = font.render(f"Time:{minutes2:2}:{seconds2:2}", True, black)
+        p2_screen.blit(time_text2, (10, 10))
+        if p2_best_lap != 'n':
+            best_lap2 = font.render(f"Best lap: {p2_best_lap//60000}:{(p2_best_lap % 60000) / 1000}", True, black)
+        else:
+            best_lap2 = font.render("No time set", True, black)
+        p2_screen.blit(best_lap2, (width/2-250, 10))
+        if p2_damage < 100:
+            damage_text2 = font.render(f"Damage: {round(p2_damage, 2)}", True, black)
+        else:
+            damage_text2 = font.render(f"Car too damaged to continue.", True, black)
+        p2_screen.blit(damage_text2, (10, height - 50))
     screen.blit(p1_screen, (0, 0))
     screen.blit(p2_screen, (width//2, 0))
     py.draw.line(screen, black, (width//2, 0), (width//2, height), width=2)
