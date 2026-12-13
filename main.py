@@ -291,7 +291,7 @@ while run:
     p2_speed = p2_speed_aero
     p2_turn = p2_turn_aero
     if gamestate_1 == 'menu':
-        menu_text = font.render("Choose a track: 1, 2", True, black)
+        menu_text = font.render("Choose a track: 1, 2, 3", True, black)
         if keys[py.K_1]:
             map = maps[0]
             gamestate_1 = 'playing'
