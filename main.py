@@ -102,7 +102,7 @@ p1_speed_aero = 1
 p1_turn_aero = 0.04
 p1_brakes = 0.3
 p1_tires = 0.85
-p1_accel = 0.75
+p1_accel = 0.5
 p1_vel_x = 0
 p1_vel_y = 0
 p1_damage = 0
@@ -112,7 +112,7 @@ p2_speed_aero = 1
 p2_turn_aero = 0.04
 p2_brakes = 0.3
 p2_tires = 0.85
-p2_accel = 0.75
+p2_accel = 0.5
 p2_vel_x = 0
 p2_vel_y = 0
 p2_damage = 0
@@ -203,6 +203,7 @@ def move_player(angle, speed, x, y, accel_set, vel_x, vel_y, turn, brakes, tires
             vel_y -= dy * accel * grip * brakes
         else:
             vel_x -= dx * accel * grip * 0.2
+            vel_y -= dx * accel * grip * 0.2
     current_speed = math.hypot(vel_x, vel_y)
     if current_speed > 0.2:
         dot = vel_x * dx + vel_y * dy
@@ -213,7 +214,7 @@ def move_player(angle, speed, x, y, accel_set, vel_x, vel_y, turn, brakes, tires
             angle += turn * direction
     forward_speed = vel_x * dx + vel_y * dy
     lateral_speed = vel_x * right_x + vel_y * right_y
-    forward_speed *= (0.95+(tires*0.035)) - (accel_set * 0.017)
+    forward_speed *= (0.98+(tires*0.032)) - (accel_set * 0.032)
     lateral_friction = tires if chunk == 0 else tires*1.15
     if keys[down] and forward_speed > 2.0:
         lateral_friction += brakes * 0.15
