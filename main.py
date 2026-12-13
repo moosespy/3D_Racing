@@ -100,7 +100,7 @@ maps.append(map2)
 map = maps[0]
 p1_speed_aero = 1
 p1_turn_aero = 0.04
-p1_brakes = 1
+p1_brakes = 0.3
 p1_accel = 0.75
 p1_vel_x = 0
 p1_vel_y = 0
@@ -109,7 +109,7 @@ p1_best_lap = 'n'
 p1_on_finish = False
 p2_speed_aero = 1
 p2_turn_aero = 0.04
-p2_brakes = 1
+p2_brakes = 0.3
 p2_accel = 0.75
 p2_vel_x = 0
 p2_vel_y = 0
@@ -197,10 +197,10 @@ def move_player(angle, speed, x, y, accel, vel_x, vel_y, turn, brakes, damage, s
         vel_y += dy * accel * grip
     elif keys[down]:
         if forward_speed > 0.1:
-            vel_x -= dx * accel * grip * 0.1 * brakes
-            vel_y -= dy * accel * grip * 0.1 * brakes
+            vel_x -= dx * accel * grip * brakes
+            vel_y -= dy * accel * grip * brakes
         else:
-            vel_x -= dx * accel * grip * 0.1
+            vel_x -= dx * accel * grip * 0.2
     current_speed = math.hypot(vel_x, vel_y)
     if current_speed > 0.2:
         dot = vel_x * dx + vel_y * dy
@@ -231,8 +231,6 @@ def move_player(angle, speed, x, y, accel, vel_x, vel_y, turn, brakes, damage, s
         vel_y *= -0.4
         damage += current_speed
     return x, y, angle, vel_x, vel_y, damage, start_time, best_lap, on_finish
-start_time1 = py.time.get_ticks()
-start_time2 = py.time.get_ticks()
 elapsed_time1 = 0
 elapsed_time2 = 0
 counter = 0
@@ -272,6 +270,8 @@ while run:
             p2_x, p2_y = 12.5 * tile, 5.5 * tile
             p1_angle = 0.0 * math.pi/180
             p2_angle = 0.0 * math.pi/180
+        start_time1 = py.time.get_ticks()
+        start_time2 = py.time.get_ticks()
     if gamestate_1 == 'playing' and p1_damage < 100:
         elapsed_time1 = py.time.get_ticks() - start_time1
         minutes1 = elapsed_time1 // 60000
@@ -324,15 +324,15 @@ while run:
         brakes_text1_1 = med_font.render("Higher numbers: harder braking, higher oversteer.", True, black)
         brakes_text1_2 = font.render("Brake Settings: 1, 2, 3, 4, 5", True, black)
         if keys[py.K_1]:
-            p1_brakes = 1
+            p1_brakes = 0.1
         elif keys[py.K_2]:
-            p1_brakes = 2
+            p1_brakes = 0.2
         elif keys[py.K_3]:
-            p1_brakes = 3
+            p1_brakes = 0.3
         elif keys[py.K_4]:
-            p1_brakes = 4
+            p1_brakes = 0.4
         elif keys[py.K_5]:
-            p1_brakes = 5
+            p1_brakes = 0.5
         elif keys[py.K_s]:
             gamestate_1 = 'setup'
     if gamestate_2 == 'setup':
@@ -371,15 +371,15 @@ while run:
         brakes_text2_1 = med_font.render("Higher numbers: harder braking, higher oversteer.", True, black)
         brakes_text2_2 = font.render("Brakes Settings: 6, 7, 8, 9, 0")
         if keys[py.K_6]:
-            p2_brakes = 1
+            p2_brakes = 0.1
         elif keys[py.K_7]:
-            p2_brakes = 2
+            p2_brakes = 0.2
         elif keys[py.K_8]:
-            p2_brakes = 3
+            p2_brakes = 0.3
         elif keys[py.K_9]:
-            p2_brakes = 4
+            p2_brakes = 0.4
         elif keys[py.K_0]:
-            p2_brakes = 5
+            p2_brakes = 0.5
         elif keys[py.K_j]:
             gamestate_2 = 'setup'
     py.draw.rect(p1_screen, ground, (0, height // 2, width // 2, height // 2))
