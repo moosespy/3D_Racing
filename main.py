@@ -451,7 +451,7 @@ while run:
     elif gamestate_2 == 'brakes':
         brakes_text2 = font.render("Press 'j' to exit brake settings.", True, black)
         brakes_text2_1 = med_font.render("Higher numbers: harder braking, higher oversteer.", True, black)
-        brakes_text2_2 = font.render("Brakes Settings: 6, 7, 8, 9, 0")
+        brakes_text2_2 = font.render("Brakes Settings: 6, 7, 8, 9, 0", True, black)
         if keys[py.K_6]:
             p2_brakes = 0.1
         elif keys[py.K_7]:
