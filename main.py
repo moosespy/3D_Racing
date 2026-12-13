@@ -18,17 +18,20 @@ tile = 64
 vsmem = 9
 
 clock = py.time.Clock()
+small_font = py.font.SysFont(None, 20)
 font = py.font.SysFont(None, 35)
 
 wall = [255, 30, 0]
 wall_2 = [0, 30, 255]
 ground = [128, 128, 128]
-finish = [0, 0, 0]
-sky = [118, 214, 255]
+finish = [255, 255, 255]
+day_sky = [118, 214, 255]
+night_sky = [25, 25, 112]
 black = [0, 0, 0]
 gravel = [210, 195, 165]
 p1_color = [255, 128, 0]
 p2_color = [0, 128, 255]
+sky = day_sky
 
 map1 = [
     [ 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2 ],
@@ -228,6 +231,12 @@ while run:
     for event in py.event.get():
         if event.type == py.QUIT:
             run = False
+        if event.type == py.KEYDOWN:
+            if event.key == py.K_SPACE:
+                if sky == day_sky:
+                    sky = night_sky
+                else:
+                    sky = day_sky
     counter += 1
     keys = py.key.get_pressed()
 
@@ -257,6 +266,7 @@ while run:
         elapsed_time1 = py.time.get_ticks() - start_time1
         minutes1 = elapsed_time1 // 60000
         seconds1 = (elapsed_time1 % 60000) / 1000
+        controls_text1 = small_font.render("Movement: wasd | Car setup: c", True, black)
         p1_x, p1_y, p1_angle, p1_vel_x, p1_vel_y, p1_damage, start_time1, p1_best_lap, p1_on_finish = move_player(p1_angle, p1_speed, p1_x, p1_y, p1_accel, p1_vel_x, p1_vel_y, p1_turn, p1_damage, start_time1, elapsed_time1, p1_best_lap, p1_on_finish, py.K_w, py.K_s, py.K_d, py.K_a)
         if keys[py.K_c]:
             gamestate_1 = 'setup'
@@ -264,6 +274,7 @@ while run:
         elapsed_time2 = py.time.get_ticks() - start_time2
         minutes2 = elapsed_time2 // 60000
         seconds2 = (elapsed_time2 % 60000) / 1000
+        controls_text2 = small_font.render("Movement: arrow keys | Car setup: n", True, black)
         p2_x, p2_y, p2_angle, p2_vel_x, p2_vel_y, p2_damage, start_time2, p2_best_lap, p2_on_finish = move_player(p2_angle, p2_speed, p2_x, p2_y, p2_accel, p2_vel_x, p2_vel_y, p2_turn, p2_damage, start_time2, elapsed_time2, p2_best_lap, p2_on_finish, py.K_UP, py.K_DOWN, py.K_RIGHT, py.K_LEFT)
         if keys[py.K_n]:
             gamestate_2 = 'setup'
@@ -312,7 +323,6 @@ while run:
             p2_speed_aero = 0.9998
         elif keys[py.K_h]:
             gamestate_2 = 'setup'
-
     py.draw.rect(p1_screen, ground, (0, height // 2, width // 2, height // 2))
     py.draw.rect(p2_screen, ground, (0, height // 2, width // 2, height // 2))
     py.draw.rect(p1_screen, sky, (0, 0, width//2, height//2))
@@ -341,14 +351,15 @@ while run:
         if p1_damage < 100:
             damage_text1 = font.render(f"Damage: {round(p1_damage, 2)}", True, black)
         else:
-            damage_text1 = font.render(f"Car too damaged to continue.", True, black)
-        p1_screen.blit(damage_text1, (10, height - 50))
+            damage_text1 = font.render(f"Car too damaged to continue. Restart the game to try again.", True, black)
+        p1_screen.blit(damage_text1, (10, height - 80))
+        p1_screen.blit(controls_text1, (125, height - 40))
     if gamestate_2 == 'setup':
-        p2_screen.blit(setup_text2, (10, 50))
-        p2_screen.blit(setup_text2_1, (10, 80))
+        p2_screen.blit(setup_text2, (10, 10))
+        p2_screen.blit(setup_text2_1, (10, 40))
     elif gamestate_2 == 'aero':
-        p2_screen.blit(aero_text2, (10, 50))
-        p2_screen.blit(aero_text2_1, (10, 80))
+        p2_screen.blit(aero_text2, (10, 10))
+        p2_screen.blit(aero_text2_1, (10, 40))
     elif gamestate_2 == 'playing':
         time_text2 = font.render(f"Time:{minutes2:2}:{seconds2:2}", True, black)
         p2_screen.blit(time_text2, (10, 10))
@@ -360,8 +371,9 @@ while run:
         if p2_damage < 100:
             damage_text2 = font.render(f"Damage: {round(p2_damage, 2)}", True, black)
         else:
-            damage_text2 = font.render(f"Car too damaged to continue.", True, black)
-        p2_screen.blit(damage_text2, (10, height - 50))
+            damage_text2 = small_font.render(f"Car too damaged to continue. Restart the game to try again.", True, black)
+        p2_screen.blit(damage_text2, (10, height - 80))
+        p2_screen.blit(controls_text2, (125, height - 40))
     screen.blit(p1_screen, (0, 0))
     screen.blit(p2_screen, (width//2, 0))
     py.draw.line(screen, black, (width//2, 0), (width//2, height), width=2)
