@@ -419,8 +419,8 @@ while run:
         else:
             damage_text1 = font.render("Car too damaged to continue.", True, black)
             damage_text1_1 = med_font.render("Restart the game to try again.", True, black)
-        p1_screen.blit(damage_text1, (10, height - 100))
-        p1_screen.blit(damage_text1_1, (10, height - 60))
+        p1_screen.blit(damage_text1, (10, height - 95))
+        p1_screen.blit(damage_text1_1, (10, height - 70))
         p1_screen.blit(controls_text1, (85, height - 40))
     if gamestate_2 == 'setup':
         p2_screen.blit(setup_text2, (10, 10))
@@ -444,9 +444,12 @@ while run:
         p2_screen.blit(best_lap2, (width/2-250, 10))
         if p2_damage < 100:
             damage_text2 = font.render(f"Damage: {round(p2_damage, 2)}", True, black)
+            damage_text2_1 = med_font.render("100 damage: undrivable car.", True, black)
         else:
-            damage_text2 = small_font.render(f"Car too damaged to continue. Restart the game to try again.", True, black)
-        p2_screen.blit(damage_text2, (10, height - 80))
+            damage_text2 = font.render("Car too damaged to continue.", True, black)
+            damage_text2_1 = med_font.render("Restart the game to try again.", True, black)
+        p2_screen.blit(damage_text2, (10, height - 95))
+        p2_screen.blit(damage_text2_1, (10, height - 70))
         p2_screen.blit(controls_text2, (75, height - 40))
     screen.blit(p1_screen, (0, 0))
     screen.blit(p2_screen, (width//2, 0))
