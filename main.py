@@ -101,6 +101,7 @@ map = maps[0]
 p1_speed_aero = 1
 p1_turn_aero = 0.04
 p1_brakes = 0.3
+p1_tires = 0.85
 p1_accel = 0.75
 p1_vel_x = 0
 p1_vel_y = 0
@@ -110,6 +111,7 @@ p1_on_finish = False
 p2_speed_aero = 1
 p2_turn_aero = 0.04
 p2_brakes = 0.3
+p2_tires = 0.85
 p2_accel = 0.75
 p2_vel_x = 0
 p2_vel_y = 0
@@ -173,8 +175,7 @@ def render_player(screen, px, p_y, p_angle, px2, py2, color, wall_distances):
             if abs(norm_x) <= 1.0:
                 slice_h = player_size * math.sqrt(1 - norm_x ** 2)
                 py.draw.rect(screen, color, (ray * scale, screen_y - slice_h / 2, scale + 1, slice_h))
-
-def move_player(angle, speed, x, y, accel, vel_x, vel_y, turn, brakes, damage, start_time, time, best_lap, on_finish, up, down, right, left):
+def move_player(angle, speed, x, y, accel, vel_x, vel_y, turn, brakes, tires, damage, start_time, time, best_lap, on_finish, up, down, right, left):
     dx = math.cos(angle) * speed
     dy = math.sin(angle) * speed
     right_x = -dy
@@ -211,8 +212,8 @@ def move_player(angle, speed, x, y, accel, vel_x, vel_y, turn, brakes, damage, s
             angle += turn * direction
     forward_speed = vel_x * dx + vel_y * dy
     lateral_speed = vel_x * right_x + vel_y * right_y
-    forward_speed *= 0.98
-    lateral_friction = 0.85 if chunk == 0 else 0.94
+    forward_speed *= 0.95+tires*0.035
+    lateral_friction = tires if chunk == 0 else tires*1.15
     if keys[down] and forward_speed > 2.0:
         lateral_friction += brakes * 0.15
     lateral_speed *= min(0.99, lateral_friction + damage/1000)
@@ -277,7 +278,7 @@ while run:
         minutes1 = elapsed_time1 // 60000
         seconds1 = (elapsed_time1 % 60000) / 1000
         controls_text1 = med_font.render("Movement: wasd | Car setup: c", True, black)
-        p1_x, p1_y, p1_angle, p1_vel_x, p1_vel_y, p1_damage, start_time1, p1_best_lap, p1_on_finish = move_player(p1_angle, p1_speed, p1_x, p1_y, p1_accel, p1_vel_x, p1_vel_y, p1_turn, p1_brakes, p1_damage, start_time1, elapsed_time1, p1_best_lap, p1_on_finish, py.K_w, py.K_s, py.K_d, py.K_a)
+        p1_x, p1_y, p1_angle, p1_vel_x, p1_vel_y, p1_damage, start_time1, p1_best_lap, p1_on_finish = move_player(p1_angle, p1_speed, p1_x, p1_y, p1_accel, p1_vel_x, p1_vel_y, p1_turn, p1_brakes, p1_tires, p1_damage, start_time1, elapsed_time1, p1_best_lap, p1_on_finish, py.K_w, py.K_s, py.K_d, py.K_a)
         if keys[py.K_c]:
             gamestate_1 = 'setup'
     if gamestate_2 == 'playing' and p2_damage < 100:
@@ -285,17 +286,20 @@ while run:
         minutes2 = elapsed_time2 // 60000
         seconds2 = (elapsed_time2 % 60000) / 1000
         controls_text2 = med_font.render("Movement: arrow keys | Car setup: n", True, black)
-        p2_x, p2_y, p2_angle, p2_vel_x, p2_vel_y, p2_damage, start_time2, p2_best_lap, p2_on_finish = move_player(p2_angle, p2_speed, p2_x, p2_y, p2_accel, p2_vel_x, p2_vel_y, p2_turn, p2_brakes, p2_damage, start_time2, elapsed_time2, p2_best_lap, p2_on_finish, py.K_UP, py.K_DOWN, py.K_RIGHT, py.K_LEFT)
+        p2_x, p2_y, p2_angle, p2_vel_x, p2_vel_y, p2_damage, start_time2, p2_best_lap, p2_on_finish = move_player(p2_angle, p2_speed, p2_x, p2_y, p2_accel, p2_vel_x, p2_vel_y, p2_turn, p2_brakes, p2_tires, p2_damage, start_time2, elapsed_time2, p2_best_lap, p2_on_finish, py.K_UP, py.K_DOWN, py.K_RIGHT, py.K_LEFT)
         if keys[py.K_n]:
             gamestate_2 = 'setup'
     if gamestate_1 == 'setup':
         setup_text1 = font.render("Press 'v' to exit car setup.", True, black)
         setup_text1_1 = font.render("Press 'q' to enter aero settings.", True, black)
         setup_text1_2 = font.render("Press 'w' to enter brake settings.", True, black)
+        setup_text1_3 = font.render("Press 'e' to enter tire settings.", True, black)
         if keys[py.K_q]:
             gamestate_1 = 'aero'
         elif keys[py.K_w]:
             gamestate_1 = 'brakes'
+        elif keys[py.K_e]:
+            gamestate_1 = 'tires'
         elif keys[py.K_v]:
             gamestate_1 = 'playing'
     if gamestate_1 == 'aero':
@@ -335,14 +339,29 @@ while run:
             p1_brakes = 0.5
         elif keys[py.K_s]:
             gamestate_1 = 'setup'
+    elif gamestate_1 == 'tires':
+        tires_text1 = font.render("Press 'd' to exit tire settings.", True, black)
+        tires_text1_1 = med_font.render("Higher numbers: less grippy, higher drifting.", True, black)
+        tires_text1_2 = font.render("Tire Settings: 1, 2, 3", True, black)
+        if keys[py.K_1]:
+            p1_brakes = 0.75
+        elif keys[py.K_2]:
+            p1_brakes = 0.85
+        elif keys[py.K_3]:
+            p1_brakes = 0.95
+        elif keys[py.K_d]:
+            gamestate_1 = 'setup'
     if gamestate_2 == 'setup':
         setup_text2 = font.render("Press 'b' to exit car setup.", True, black)
         setup_text2_1 = font.render("Press 'y' to enter aero settings.", True, black)
         setup_text2_2 = font.render("Press 'u' to enter brake settings.", True, black)
+        setup_text2_3 = font.render("Press 'i' to enter tire settings.", True, black)
         if keys[py.K_y]:
             gamestate_2 = 'aero'
         elif keys[py.K_u]:
             gamestate_2 = 'brakes'
+        elif keys[py.K_i]:
+            gamestate_2 = 'tires'
         elif keys[py.K_b]:
             gamestate_2 = 'playing'
     if gamestate_2 == 'aero':
@@ -382,6 +401,18 @@ while run:
             p2_brakes = 0.5
         elif keys[py.K_j]:
             gamestate_2 = 'setup'
+    elif gamestate_2 == 'tires':
+        tires_text2 = font.render("Press 'k' to exit tire settings.", True, black)
+        tires_text2_1 = med_font.render("Higher numbers: less grippy, higher drifting.", True, black)
+        tires_text2_2 = font.render("Tire Settings: 6, 7, 8", True, black)
+        if keys[py.K_6]:
+            p1_brakes = 0.75
+        elif keys[py.K_7]:
+            p1_brakes = 0.85
+        elif keys[py.K_8]:
+            p1_brakes = 0.95
+        elif keys[py.K_d]:
+            gamestate_1 = 'setup'
     py.draw.rect(p1_screen, ground, (0, height // 2, width // 2, height // 2))
     py.draw.rect(p2_screen, ground, (0, height // 2, width // 2, height // 2))
     py.draw.rect(p1_screen, sky, (0, 0, width//2, height//2))
@@ -397,6 +428,7 @@ while run:
         p1_screen.blit(setup_text1, (10, 10))
         p1_screen.blit(setup_text1_1, (10, 40))
         p1_screen.blit(setup_text1_2, (10, 70))
+        p1_screen.blit(setup_text1_3, (10, 100))
     elif gamestate_1 == 'aero':
         p1_screen.blit(aero_text1, (10, 10))
         p1_screen.blit(aero_text1_1, (10, 42))
@@ -405,6 +437,10 @@ while run:
         p1_screen.blit(brakes_text1, (10, 10))
         p1_screen.blit(brakes_text1_1, (10, 42))
         p1_screen.blit(brakes_text1_2, (10, 70))
+    elif gamestate_1 == 'tires':
+        p1_screen.blit(tires_text1, (10, 10))
+        p1_screen.blit(tires_text1_1, (10, 42))
+        p1_screen.blit(tires_text1_2, (10, 70))
     elif gamestate_1 == 'playing':
         time_text1 = font.render(f"Time:{minutes1:2}:{seconds1:2}", True, black)
         p1_screen.blit(time_text1, (10, 10))
@@ -426,6 +462,7 @@ while run:
         p2_screen.blit(setup_text2, (10, 10))
         p2_screen.blit(setup_text2_1, (10, 40))
         p2_screen.blit(setup_text2_2, (10, 70))
+        p2_screen.blit(setup_text2_3, (10, 100))
     elif gamestate_2 == 'aero':
         p2_screen.blit(aero_text2, (10, 10))
         p2_screen.blit(aero_text2_1, (10, 42))
@@ -434,6 +471,10 @@ while run:
         p2_screen.blit(brakes_text2, (10, 10))
         p2_screen.blit(brakes_text2_1, (10, 42))
         p2_screen.blit(brakes_text2_2, (10, 70))
+    elif gamestate_2 == 'tires':
+        p2_screen.blit(tires_text2, (10, 10))
+        p2_screen.blit(tires_text2_1, (10, 42))
+        p2_screen.blit(tires_text2_2, (10, 70))
     elif gamestate_2 == 'playing':
         time_text2 = font.render(f"Time:{minutes2:2}:{seconds2:2}", True, black)
         p2_screen.blit(time_text2, (10, 10))
