@@ -106,4 +106,6 @@ There is also rolling resistance, which is also impacted by the tires. Grippier 
 ## Closing Notes
 This was made with pygame, and is my 2nd 3D game, and my 7th pygame game ever. I hope you enjoy playing it!
 
+To run it, go to the demo link: https://github.com/moosespy/3D_Racing/releases/tag/v1.0.0, and run the executable.
+
 No extra extensions or modules other than pygame, sys, math, and random were used in the creation of this game.
