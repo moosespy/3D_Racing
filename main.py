@@ -40,6 +40,8 @@ gravel = [210, 195, 165]
 p1_color = [255, 128, 0]
 p2_color = [0, 128, 255]
 sky = day_sky
+box = glass
+box_top = tire
 
 def draw_object_f(tire, body, dark, window, light):
     w, h = 64, 48
@@ -124,7 +126,7 @@ object_fr = py.transform.flip(object_fl, True, False)
 player_f = draw_player_f(tire, p_body, p_dark, glass, light)
 player_b = draw_player_b(tire, p_body, p_dark, glass, light)
 
-map1 = [
+grid1 = [
     [ 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2 ],
     [ 2, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 1 ],
     [ 1, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 2 ],
@@ -150,7 +152,7 @@ map1 = [
     [ 1, 3, 3, 3, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 2 ],
     [ 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1 ]
 ]
-map2 = [
+grid2 = [
     [ 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2 ],
     [ 2, 1, 2, 1, 2, 1, 3, 3, 3, 1, 2, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 2, 1, 2, 1 ],
     [ 1, 2, 1, 2, 3, 3, 3, 3, 3, 3, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 1, 2 ],
@@ -184,7 +186,7 @@ map2 = [
     [ 1, 2, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 1, 2, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 1, 2 ],
     [ 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1 ]
 ]
-map3 = [
+grid3 = [
     [ 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2 ],
     [ 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1 ],
     [ 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2 ],
@@ -218,11 +220,11 @@ map3 = [
     [ 1, 2, 1, 2, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 1, 2, 3, 3, 3, 2, 1, 2, 1, 2, 1, 2, 1, 2 ],
     [ 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1 ]
 ]
-maps = []
-maps.append(map1)
-maps.append(map2)
-maps.append(map3)
-map = maps[0]
+grids = []
+grids.append(grid1)
+grids.append(grid2)
+grids.append(grid3)
+grid = grids[0]
 p1_speed_aero = 1
 p1_turn_aero = 0.04
 p1_brakes = 0.3
@@ -230,6 +232,7 @@ p1_tires = 0.85
 p1_accel = 0.5
 p1_x = 0.0
 p1_y = 0.0
+p1_z = 0.0
 p1_speed = 0.0
 p1_angle = 0.0
 p1_vel_x = 0
@@ -244,6 +247,7 @@ p2_tires = 0.85
 p2_accel = 0.5
 p2_x = 0.0
 p2_y = 0.0
+p2_z = 0.0
 p1_speed = 0.0
 p2_angle = 0.0
 p2_vel_x = 0
@@ -251,57 +255,120 @@ p2_vel_y = 0
 p2_damage = 0
 p2_best_lap = 'n'
 p2_on_finish = False
-
+camera1 = 'exact'
+camera2 = 'exact'
 objects = [
     {
         'x': p1_x,
         'y': p1_y,
+        'z': p1_z,
         'vel_x': p1_vel_x,
         'vel_y': p1_vel_y,
         'angle': p1_angle,
         'job': 'P1',
         'checkpoints': 0,
         'speed': p1_speed,
-        'sprites': [player_b]
+        'sprites': [player_b, player_b]
     }
 ]
-
+floor_types = {
+    3:(gravel, gravel, 0.0),
+    4:(finish, finish, 0.0),
+    5:(box, box_top, 0.3),
+    6:(box, box_top, 0.6),
+    7:(box, box_top, 0.9),
+    8:(box, box_top, 1.2),
+    9:(box, box_top, 1.5)
+}
 gamestate_1 = 'menu'
 gamestate_2 = 'menu'
 
 def raycast(screen, p_angle, p_x, p_y):
     wall_distances = []
     start_angle = p_angle - fov / 2
+    draw_queue = []
     for ray in range(num_rays):
         angle = start_angle + ray * delta_angle
         sin_a = math.sin(angle)
         cos_a = math.cos(angle)
         wall_distance = float('inf')
+        cos_diff = math.cos(p_angle - angle)
         last_floor_y = height
+        last_col, last_row = -1, -1
         for depth in range(1, round(width), vsmem):
             target_x = p_x + depth * cos_a
             target_y = p_y + depth * sin_a
             col = int(target_x // tile)
             row = int(target_y // tile)
-            wall_distance = depth * math.cos(p_angle - angle)
-            cdepth = depth * math.cos(p_angle - angle)
+            cell = grid[row][col]
+            if last_col != col or last_row != row:
+                side_color = True
+            else:
+                side_color = False
+            wall_distance = depth * cos_diff
+            cdepth = depth * cos_diff
             color_adjust = 3
-            proj_height = min(height, (tile * height) / (cdepth + 0.0001))
+            proj_height = (tile * height) / (cdepth + 0.0001)
+            #z_offset = proj_height * p_z
             floor_y = int((height + proj_height) // 2)
-            if map[row][col] == 1:
-                py.draw.rect(screen, (int(max(wall[0] - (cdepth/color_adjust), 0)), int(max(wall[1] - (cdepth/color_adjust), 0)), int(max(wall[2] - (cdepth/color_adjust), 0))), (ray * scale, (height - proj_height) // 2, scale + 1, proj_height))
+            if cell in floor_types:
+                f_color, f_color2, f_height = floor_types[cell]
+                surface_y = int(floor_y - (proj_height * f_height))
+                if side_color:
+                    color = (
+                        int(max(f_color[0] - (cdepth/color_adjust), 0)), 
+                        int(max(f_color[1] - (cdepth/color_adjust), 0)), 
+                        int(max(f_color[2] - (cdepth/color_adjust), 0))
+                    )
+                else:
+                    color = (
+                        int(max(f_color2[0] - (cdepth/color_adjust), 0)), 
+                        int(max(f_color2[1] - (cdepth/color_adjust), 0)), 
+                        int(max(f_color2[2] - (cdepth/color_adjust), 0))
+                    )
+                rect = (
+                    ray * scale,
+                    surface_y, 
+                    scale + 1, 
+                    last_floor_y - surface_y
+                )
+                if surface_y < last_floor_y:
+                    draw_queue.append((color, rect))
+            else: 
+                surface_y = floor_y
+            if cell == 1:
+                color = (
+                    int(max(wall[0] - (cdepth/color_adjust), 0)), 
+                    int(max(wall[1] - (cdepth/color_adjust), 0)), 
+                    int(max(wall[2] - (cdepth/color_adjust), 0))
+                )
+                rect = (
+                    ray * scale, 
+                    int((height - proj_height) // 2), 
+                    scale + 1, 
+                    proj_height
+                )
+                draw_queue.append((color, rect))
                 break
-            elif map[row][col] == 2:
-                py.draw.rect(screen, (int(max(wall_2[0] - (cdepth/color_adjust), 0)), int(max(wall_2[1] - (cdepth/color_adjust), 0)), int(max(wall_2[2] - (cdepth/color_adjust), 0))), (ray * scale, (height - proj_height) // 2, scale + 1, proj_height))
-                break
-            elif map[row][col] == 3:
-                if floor_y < last_floor_y:
-                    py.draw.rect(screen, (int(max(gravel[0] - (cdepth/color_adjust), 0)), int(max(gravel[1] - (cdepth/color_adjust), 0)), int(max(gravel[2] - (cdepth/color_adjust), 0))), (ray * scale, floor_y, scale + 1, last_floor_y - floor_y))
-            elif map[row][col] == 4:
-                if floor_y < last_floor_y:
-                    py.draw.rect(screen, (int(max(finish[0] - (cdepth/color_adjust), 0)), int(max(finish[1] - (cdepth/color_adjust), 0)), int(max(finish[2] - (cdepth/color_adjust), 0))), (ray * scale, floor_y, scale + 1, last_floor_y - floor_y))
-            if floor_y < last_floor_y:
-                last_floor_y = floor_y            
+            elif cell == 2:
+                color = (
+                    int(max(glass[0] - (cdepth/color_adjust), 0)), 
+                    int(max(glass[1] - (cdepth/color_adjust), 0)), 
+                    int(max(glass[2] - (cdepth/color_adjust), 0))
+                )
+                rect = (
+                    ray * scale, 
+                    int((height - proj_height) // 2), 
+                    scale + 1, 
+                    proj_height
+                )
+                draw_queue.append((color, rect))
+                break  
+            if surface_y < last_floor_y:
+                last_floor_y = surface_y    
+        for color, rect in reversed(draw_queue):
+            screen.fill(color, rect)
+        draw_queue.clear()
         wall_distances.append(wall_distance)
     return wall_distances    
 def render_objects(screen, p_x, p_y, p_angle, px2, py2, color, objects, camera, wall_distances):
@@ -377,7 +444,7 @@ def move_player(angle, speed, x, y, accel_set, vel_x, vel_y, turn, brakes, tires
     dy = math.sin(angle) * speed
     right_x = -dy
     right_y = dx
-    chunk = map[int(y//tile)][int(x//tile)]
+    chunk = grid[int(y//tile)][int(x//tile)]
     forward_speed = vel_x * dx + vel_y * dy
     accel = 0.25 + (accel_set * 0.25)
     if chunk == 4:
@@ -418,8 +485,8 @@ def move_player(angle, speed, x, y, accel_set, vel_x, vel_y, turn, brakes, tires
     lateral_speed *= min(0.99, lateral_friction + damage/1000)
     vel_x = (dx * forward_speed) + (right_x * lateral_speed)
     vel_y = (dy * forward_speed) + (right_y * lateral_speed)
-    next_chunk_x = map[int(y//tile)][int((x+vel_x+dx)//tile)]
-    next_chunk_y = map[int((y+vel_y+dy)//tile)][int(x//tile)]
+    next_chunk_x = grid[int(y//tile)][int((x+vel_x+dx)//tile)]
+    next_chunk_y = grid[int((y+vel_y+dy)//tile)][int(x//tile)]
     if next_chunk_x not in (1, 2):
         x += vel_x
     else:
@@ -430,7 +497,54 @@ def move_player(angle, speed, x, y, accel_set, vel_x, vel_y, turn, brakes, tires
     else:
         vel_y *= -0.4
         damage += current_speed
-    return x, y, angle, vel_x, vel_y, damage, start_time, best_lap, on_finish
+    return x, y, angle, vel_x, vel_y, damage, start_time, best_lap, on_finish, dx, dy
+def camera(p_x, p_y, p_z, dx, dy, camera, p_angle):
+    if camera == 'exact':
+        camera_x = p_x
+        camera_y = p_y
+        camera_z = p_z
+        camera_angle = p_angle
+    elif camera == 'behind':
+        camera_z = p_z + 0.2
+        camera_angle = p_angle
+        for i in range(46):
+            camera_x = p_x
+            camera_y = p_y
+            row = int(camera_y // tile)
+            col = int(camera_x // tile)
+            camera_cell = grid[row][col]
+            if not (0 <= row < len(grid) and 0 <= col < len(grid[0])):
+                continue
+            camera_x = p_x - (50 - i) * dx
+            camera_y = p_y - (50 - i) * dy
+            cell_h = floor_types[camera_cell][2] if camera_cell in floor_types else 0.0
+            if camera_cell not in (1, 2) and cell_h <= camera_z:
+                break
+    elif camera == 'front':
+        camera_x = p_x
+        camera_y = p_y
+        camera_z = p_z
+        camera_angle = p_angle + 180 * math.pi/180
+        i = 0
+        for i in range(46):
+            row = int(camera_y // tile)
+            col = int(camera_x // tile)
+            camera_cell = grid[row][col]
+            if not (0 <= row < len(grid) and 0 <= col < len(grid[0])):
+                continue
+            camera_x = p_x + (50 - i) * dx
+            camera_y = p_y + (50 - i) * dy
+            cell_h = floor_types[camera_cell][2] if camera_cell in floor_types else 0.0
+            if camera_cell not in (1, 2) and cell_h <= camera_z:
+                break
+    if keys[py.K_1]:
+        camera = 'exact'
+    elif keys[py.K_2]:
+        camera = 'behind'
+    elif keys[py.K_3]:
+        camera = 'front' 
+    return camera
+
 elapsed_time1 = 0
 elapsed_time2 = 0
 counter = 0
@@ -455,7 +569,7 @@ while run:
     if gamestate_1 == 'menu':
         menu_text = font.render("Choose a track: 1, 2, 3", True, black)
         if keys[py.K_1]:
-            map = maps[0]
+            grid = grids[0]
             gamestate_1 = 'playing'
             gamestate_2 = 'playing'
             p1_x, p1_y = 8.5 * tile, 20.5 * tile
@@ -463,7 +577,7 @@ while run:
             p1_angle = 180.0 * math.pi/180
             p2_angle = 180.0 * math.pi/180
         elif keys[py.K_2]:
-            map = maps[1]
+            grid = grids[1]
             gamestate_1 = 'playing'
             gamestate_2 = 'playing'
             p1_x, p1_y = 13.5 * tile, 3.5 * tile
@@ -471,7 +585,7 @@ while run:
             p1_angle = 0.0 * math.pi/180
             p2_angle = 0.0 * math.pi/180
         elif keys[py.K_3]:
-            map = maps[2]
+            grid = grids[2]
             gamestate_1 = 'playing'
             gamestate_2 = 'playing'
             p1_x, p1_y = 49.5 * tile, 26.5 * tile
@@ -485,7 +599,8 @@ while run:
         minutes1 = elapsed_time1 // 60000
         seconds1 = (elapsed_time1 % 60000) / 1000
         controls_text1 = med_font.render("Movement: wasd | Car setup: c", True, black)
-        p1_x, p1_y, p1_angle, p1_vel_x, p1_vel_y, p1_damage, start_time1, p1_best_lap, p1_on_finish = move_player(p1_angle, p1_speed, p1_x, p1_y, p1_accel, p1_vel_x, p1_vel_y, p1_turn, p1_brakes, p1_tires, p1_damage, start_time1, elapsed_time1, p1_best_lap, p1_on_finish, py.K_w, py.K_s, py.K_d, py.K_a)
+        p1_x, p1_y, p1_angle, p1_vel_x, p1_vel_y, p1_damage, start_time1, p1_best_lap, p1_on_finish, p1_dx, p1_dy = move_player(p1_angle, p1_speed, p1_x, p1_y, p1_accel, p1_vel_x, p1_vel_y, p1_turn, p1_brakes, p1_tires, p1_damage, start_time1, elapsed_time1, p1_best_lap, p1_on_finish, py.K_w, py.K_s, py.K_d, py.K_a)
+        camera1 = camera(p1_x, p1_y, p1_z, p1_dx, p1_dy, camera1, p1_angle)
         if keys[py.K_c]:
             gamestate_1 = 'setup'
     if gamestate_2 == 'playing' and p2_damage < 100:
@@ -493,9 +608,11 @@ while run:
         minutes2 = elapsed_time2 // 60000
         seconds2 = (elapsed_time2 % 60000) / 1000
         controls_text2 = med_font.render("Movement: arrow keys | Car setup: n", True, black)
-        p2_x, p2_y, p2_angle, p2_vel_x, p2_vel_y, p2_damage, start_time2, p2_best_lap, p2_on_finish = move_player(p2_angle, p2_speed, p2_x, p2_y, p2_accel, p2_vel_x, p2_vel_y, p2_turn, p2_brakes, p2_tires, p2_damage, start_time2, elapsed_time2, p2_best_lap, p2_on_finish, py.K_UP, py.K_DOWN, py.K_RIGHT, py.K_LEFT)
+        p2_x, p2_y, p2_angle, p2_vel_x, p2_vel_y, p2_damage, start_time2, p2_best_lap, p2_on_finish, p2_dx, p2_dy = move_player(p2_angle, p2_speed, p2_x, p2_y, p2_accel, p2_vel_x, p2_vel_y, p2_turn, p2_brakes, p2_tires, p2_damage, start_time2, elapsed_time2, p2_best_lap, p2_on_finish, py.K_UP, py.K_DOWN, py.K_RIGHT, py.K_LEFT)
+        camera2 = camera(p2_x, p2_y, p2_z, p2_dx, p2_dy, camera2, p2_angle)
         if keys[py.K_n]:
             gamestate_2 = 'setup'
+    
     if gamestate_1 == 'setup':
         setup_text1 = font.render("Press 'v' to exit car setup.", True, black)
         setup_text1_1 = font.render("Press 'q' to enter aero settings.", True, black)
@@ -657,8 +774,8 @@ while run:
     if gamestate_1 != 'menu':
         wall_distances_1 = raycast(p1_screen, p1_angle, p1_x, p1_y)
         wall_distances_2 = raycast(p2_screen, p2_angle, p2_x, p2_y)
-        render_objects(p1_screen, p1_x, p1_y, p1_angle, p2_x, p2_y, p2_color, objects, wall_distances_1)
-        render_objects(p2_screen, p2_x, p2_y, p2_angle, p1_x, p1_y, p1_color, objects, wall_distances_2)
+        render_objects(p1_screen, p1_x, p1_y, p1_angle, p2_x, p2_y, p2_color, objects, camera1, wall_distances_1)
+        render_objects(p2_screen, p2_x, p2_y, p2_angle, p1_x, p1_y, p1_color, objects, camera2, wall_distances_2)
     if gamestate_1 == 'menu':
         p1_screen.blit(menu_text, (10, 10))
     elif gamestate_1 == 'setup':
@@ -740,49 +857,6 @@ while run:
         p2_screen.blit(damage_text2_1, (10, height - 70))
         p2_screen.blit(controls_text2, (75, height - 40))
     
-    '''
-    if camera1 == 'exact':
-        camera1_x = p1_x
-        camera1_y = p1_y
-        #camera1_z = p1_z
-        camera_angle1 = angle
-    elif camera == 'behind':
-        #camera_z = p1_z + 0.2
-        camera_angle = angle
-        for i in range(46):
-            row = int(camera_y // tile)
-            col = int(camera_x // tile)
-            camera1_cell = grid[row][col]
-            if not (0 <= row < len(grid) and 0 <= col < len(grid[0])):
-                continue
-            camera1_x = p1_x - (50 - i) * dx
-            camera1_y = p1_y - (50 - i) * dy
-            cell_h = floor_types[camera_cell][2] if camera_cell in floor_types else 0.0
-            if camera_cell not in (1, 2) and cell_h <= camera_z:
-                break
-    elif camera == 'front':
-        camera_z = p_z
-        camera_angle = angle + 180 * math.pi/180
-        i = 0
-        for i in range(46):
-            row = int(camera_y // tile)
-            col = int(camera_x // tile)
-            camera_cell = grid[row][col]
-            if not (0 <= row < len(grid) and 0 <= col < len(grid[0])):
-                continue
-            camera_x = p1_x + (50 - i) * dx
-            camera_y = p1_y + (50 - i) * dy
-            cell_h = floor_types[camera_cell][2] if camera_cell in floor_types else 0.0
-            if camera_cell not in (1, 2) and cell_h <= camera_z:
-                break
-    if keys[py.K_1]:
-        camera = 'exact'
-    elif keys[py.K_2]:
-        camera = 'behind'
-    elif keys[py.K_3]:
-        camera = 'front'   
-    '''
-
     screen.blit(p1_screen, (0, 0))
     screen.blit(p2_screen, (width//2, 0))
     py.draw.line(screen, black, (width//2, 0), (width//2, height), width=2)
