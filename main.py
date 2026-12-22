@@ -13,7 +13,7 @@ p2_screen = py.Surface((width/2, height))
 fov = math.pi / 3
 num_rays = 120
 delta_angle = fov/num_rays
-scale = width // num_rays
+scale = (width//2) // num_rays
 tile = 64
 vsmem = 10
 
@@ -31,11 +31,9 @@ night_sky = [25, 25, 112]
 black = [0, 0, 0]
 glass = [50, 77, 126]
 tire = [20, 20, 20]
-body = [220, 40, 40]
-p_body = [0, 0, 128]
-dark = [140, 0, 0]
+p1_dark = [128, 64, 0]
 light = [255, 255, 180]
-p_dark = [0, 0, 70]
+p2_dark = [0, 64, 128]
 gravel = [210, 195, 165]
 p1_color = [255, 128, 0]
 p2_color = [0, 128, 255]
@@ -43,61 +41,6 @@ sky = day_sky
 box = glass
 box_top = tire
 
-def draw_object_f(tire, body, dark, window, light):
-    w, h = 64, 48
-    surf = py.Surface((64, 48), py.SRCALPHA)
-    py.draw.rect(surf, tire, (6, h - 14, 10, 14), border_radius=2)
-    py.draw.rect(surf, tire, (w - 16, h - 14, 10, 14), border_radius=2)
-    py.draw.rect(surf, body, (8, h - 24, w - 16, 16), border_radius=4)
-    py.draw.polygon(surf, dark, [(14, h - 24), (w - 14, h - 24), (w - 18, h - 38), (18, h - 38)])
-    py.draw.polygon(surf, window, [(16, h - 25), (w - 16, h - 25), (w - 19, h - 36), (19, h - 36)])
-    py.draw.rect(surf, light, (10, h - 20, 8, 5))
-    py.draw.rect(surf, light, (w - 18, h - 20, 8, 5))
-    return surf
-def draw_object_fl(tire, body, dark, window, light):
-    w, h = 64, 48
-    surf = py.Surface((64, 48), py.SRCALPHA)
-    py.draw.ellipse(surf, tire, (10, h - 14, 12, 14))
-    py.draw.ellipse(surf, tire, (w - 22, h - 16, 10, 12))
-    py.draw.polygon(surf, body, [(8, h - 10), (w - 10, h - 14), (w - 8, h - 24), (12, h - 22)])
-    py.draw.polygon(surf, dark, [(16, h - 22), (w - 16, h - 24), (w - 22, h - 36), (22, h - 36)])
-    py.draw.polygon(surf, window, [(18, h - 23), (w - 26, h - 24), (w - 28, h - 34), (23, h - 34)])
-    py.draw.rect(surf, light, (10, h - 19, 7, 5))
-    return surf
-def draw_object_l(tire, body, dark, window, light):
-    w, h = 64, 48
-    surf = py.Surface((64, 48), py.SRCALPHA)
-    py.draw.rect(surf, body, (4, h - 22, w - 8, 14), border_radius=4)
-    py.draw.polygon(surf, dark, [(14, h - 22), (w - 12, h - 22), (w - 20, h - 35), (22, h - 35)])
-    py.draw.polygon(surf, window, [(18, h - 23), (w - 16, h - 23), (w - 22, h - 33), (24, h - 33)])
-    py.draw.circle(surf, tire, (16, h - 8), 8)
-    py.draw.circle(surf, tire, (w - 16, h - 8), 8)
-    return surf
-def draw_object_bl(tire, body, dark, window, light):
-    w, h = 64, 48
-    surf = py.Surface((64, 48), py.SRCALPHA)
-    py.draw.ellipse(surf, tire, (10, h - 14, 12, 14))
-    py.draw.ellipse(surf, tire, (w - 22, h - 16, 10, 12))
-    py.draw.polygon(surf, body, [(8, h - 10), (w - 10, h - 14), (w - 8, h - 24), (12, h - 22)])
-    py.draw.polygon(surf, dark, [(16, h - 22), (w - 16, h - 24), (w - 22, h - 36), (22, h - 36)])
-    py.draw.rect(surf, light, (10, h - 19, 8, 5))  
-    return surf
-def draw_object_b(tire, body, dark, window, light):
-    w, h = 64, 48
-    surf = py.Surface((64, 48), py.SRCALPHA)
-    py.draw.rect(surf, tire, (6, h - 14, 10, 14), border_radius=2)
-    py.draw.rect(surf, tire, (w - 16, h - 14, 10, 14), border_radius=2)
-    py.draw.rect(surf, body, (8, h - 24, w - 16, 16), border_radius=4)
-    py.draw.polygon(surf, dark, [(14, h - 24), (w - 14, h - 24), (w - 18, h - 38), (18, h - 38)])
-    py.draw.polygon(surf, window, [(17, h - 26), (w - 17, h - 26), (w - 20, h - 36), (20, h - 36)])
-    py.draw.rect(surf, light, (10, h - 20, 10, 5))
-    py.draw.rect(surf, light, (w - 20, h - 20, 10, 5))  
-    return surf
-object_f = draw_object_f(tire, body, dark, glass, light)
-object_fl = draw_object_fl(tire, body, dark, glass, light)
-object_l = draw_object_l(tire, body, dark, glass, light)
-object_bl = draw_object_bl(tire, body, dark, glass, light)
-object_b = draw_object_b(tire, body, dark, glass, light)
 def draw_player_f(tire, body, dark, window, light):
     w, h = 64, 48
     surf = py.Surface((64, 48), py.SRCALPHA)
@@ -108,6 +51,34 @@ def draw_player_f(tire, body, dark, window, light):
     py.draw.polygon(surf, window, [(16, h - 25), (w - 16, h - 25), (w - 19, h - 36), (19, h - 36)])
     py.draw.rect(surf, light, (10, h - 20, 8, 5))
     py.draw.rect(surf, light, (w - 18, h - 20, 8, 5))
+    return surf
+def draw_player_fl(tire, body, dark, window, light):
+    w, h = 64, 48
+    surf = py.Surface((64, 48), py.SRCALPHA)
+    py.draw.ellipse(surf, tire, (10, h - 14, 12, 14))
+    py.draw.ellipse(surf, tire, (w - 22, h - 16, 10, 12))
+    py.draw.polygon(surf, body, [(8, h - 10), (w - 10, h - 14), (w - 8, h - 24), (12, h - 22)])
+    py.draw.polygon(surf, dark, [(16, h - 22), (w - 16, h - 24), (w - 22, h - 36), (22, h - 36)])
+    py.draw.polygon(surf, window, [(18, h - 23), (w - 26, h - 24), (w - 28, h - 34), (23, h - 34)])
+    py.draw.rect(surf, light, (10, h - 19, 7, 5))
+    return surf
+def draw_player_l(tire, body, dark, window, light):
+    w, h = 64, 48
+    surf = py.Surface((64, 48), py.SRCALPHA)
+    py.draw.rect(surf, body, (4, h - 22, w - 8, 14), border_radius=4)
+    py.draw.polygon(surf, dark, [(14, h - 22), (w - 12, h - 22), (w - 20, h - 35), (22, h - 35)])
+    py.draw.polygon(surf, window, [(18, h - 23), (w - 16, h - 23), (w - 22, h - 33), (24, h - 33)])
+    py.draw.circle(surf, tire, (16, h - 8), 8)
+    py.draw.circle(surf, tire, (w - 16, h - 8), 8)
+    return surf
+def draw_player_bl(tire, body, dark, window, light):
+    w, h = 64, 48
+    surf = py.Surface((64, 48), py.SRCALPHA)
+    py.draw.ellipse(surf, tire, (10, h - 14, 12, 14))
+    py.draw.ellipse(surf, tire, (w - 22, h - 16, 10, 12))
+    py.draw.polygon(surf, body, [(8, h - 10), (w - 10, h - 14), (w - 8, h - 24), (12, h - 22)])
+    py.draw.polygon(surf, dark, [(16, h - 22), (w - 16, h - 24), (w - 22, h - 36), (22, h - 36)])
+    py.draw.rect(surf, light, (10, h - 19, 8, 5))  
     return surf
 def draw_player_b(tire, body, dark, window, light):
     w, h = 64, 48
@@ -120,11 +91,22 @@ def draw_player_b(tire, body, dark, window, light):
     py.draw.rect(surf, light, (10, h - 20, 10, 5))
     py.draw.rect(surf, light, (w - 20, h - 20, 10, 5))  
     return surf
-object_br = py.transform.flip(object_bl, True, False)
-object_r = py.transform.flip(object_l, True, False)
-object_fr = py.transform.flip(object_fl, True, False)
-player_f = draw_player_f(tire, p_body, p_dark, glass, light)
-player_b = draw_player_b(tire, p_body, p_dark, glass, light)
+player_f = draw_player_f(tire, p1_color, p1_dark, glass, light)
+player_fl = draw_player_fl(tire, p1_color, p1_dark, glass, light)
+player_l = draw_player_l(tire, p1_color, p1_dark, glass, light)
+player_bl = draw_player_bl(tire, p1_color, p1_dark, glass, light)
+player_b = draw_player_b(tire, p1_color, p1_dark, glass, light)
+player_br = py.transform.flip(player_bl, True, False)
+player_r = py.transform.flip(player_l, True, False)
+player_fr = py.transform.flip(player_fl, True, False)
+player_f2 = draw_player_f(tire, p2_color, p2_dark, glass, light)
+player_fl2 = draw_player_fl(tire, p2_color, p2_dark, glass, light)
+player_l2 = draw_player_l(tire, p2_color, p2_dark, glass, light)
+player_bl2 = draw_player_bl(tire, p2_color, p2_dark, glass, light)
+player_b2 = draw_player_b(tire, p2_color, p2_dark, glass, light)
+player_br2 = py.transform.flip(player_bl2, True, False)
+player_r2 = py.transform.flip(player_l2, True, False)
+player_fr2 = py.transform.flip(player_fl2, True, False)
 
 grid1 = [
     [ 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2 ],
@@ -248,7 +230,7 @@ p2_accel = 0.5
 p2_x = 0.0
 p2_y = 0.0
 p2_z = 0.0
-p1_speed = 0.0
+p2_speed = 0.0
 p2_angle = 0.0
 p2_vel_x = 0
 p2_vel_y = 0
@@ -268,7 +250,19 @@ objects = [
         'job': 'P1',
         'checkpoints': 0,
         'speed': p1_speed,
-        'sprites': [player_b, player_b]
+        'sprites': [player_f, player_fl, player_l, player_bl, player_b, player_br, player_r, player_fr]
+    },
+    {
+        'x': p2_x,
+        'y': p2_y,
+        'z': p2_z,
+        'vel_x': p2_vel_x,
+        'vel_y': p2_vel_y,
+        'angle': p2_angle,
+        'job': 'P2',
+        'checkpoints': 0,
+        'speed': p2_speed,
+        'sprites': [player_f2, player_fl2, player_l2, player_bl2, player_b2, player_br2, player_r2, player_fr2]
     }
 ]
 floor_types = {
@@ -370,8 +364,8 @@ def raycast(screen, p_angle, p_x, p_y):
             screen.fill(color, rect)
         draw_queue.clear()
         wall_distances.append(wall_distance)
-    return wall_distances    
-def render_objects(screen, p_x, p_y, p_angle, px2, py2, color, objects, camera, wall_distances):
+    return wall_distances
+def render_objects(screen, p_x, p_y, p_z, p_angle, px2, py2, color, objects, camera, wall_distances):
     '''
     dx = px2 - p_x
     dy = py2 - p_y
@@ -408,10 +402,10 @@ def render_objects(screen, p_x, p_y, p_angle, px2, py2, color, objects, camera, 
         if abs(angle_diff) > (fov / 2) + 0.3:
             continue
 
-        screen_x = (0.5 + angle_diff / fov) * width
+        screen_x = (0.5 + math.tan(angle_diff) / (2*math.tan(fov/2))) * screen.get_width()
         perp_dist = dist * math.cos(angle_diff)
         proj_height = proj_coeff / (perp_dist + 0.0001)
-        #z_offset = proj_height * (p_z - o['z'])
+        z_offset = proj_height * (p_z - o['z'])
         sprite_h = int(proj_height * 0.5)
         sprite_w = int(sprite_h * (o['sprites'][0].get_width() / o['sprites'][0].get_height()))
         
@@ -431,12 +425,12 @@ def render_objects(screen, p_x, p_y, p_angle, px2, py2, color, objects, camera, 
         scaled_sprite = py.transform.scale(chosen_sprite, (sprite_w, sprite_h))
         floor_y = height//2 + proj_height / 2
         draw_x = int(screen_x - sprite_w / 2)
-        #draw_y = int(floor_y - sprite_h + z_offset)
+        draw_y = int(floor_y - sprite_h + z_offset)
 
         for stripe in range(sprite_w):
             px = draw_x + stripe
-            if 0 <= px < width:
-                ray_idx = int(num_rays * px / width)
+            if 0 <= px < screen.get_width():
+                ray_idx = int(num_rays * px / screen.get_width())
                 if 0 <= ray_idx < len(wall_distances) and perp_dist < wall_distances[ray_idx]:
                     screen.blit(scaled_sprite, (px, draw_y), (stripe, 0, 1, sprite_h))
 def move_player(angle, speed, x, y, accel_set, vel_x, vel_y, turn, brakes, tires, damage, start_time, time, best_lap, on_finish, up, down, right, left):
@@ -523,7 +517,7 @@ def camera(p_x, p_y, p_z, dx, dy, camera, p_angle):
     elif camera == 'front':
         camera_x = p_x
         camera_y = p_y
-        camera_z = p_z
+        camera_z = p_z + 0.2
         camera_angle = p_angle + 180 * math.pi/180
         i = 0
         for i in range(46):
@@ -543,7 +537,7 @@ def camera(p_x, p_y, p_z, dx, dy, camera, p_angle):
         camera = 'behind'
     elif keys[py.K_3]:
         camera = 'front' 
-    return camera
+    return camera, camera_x, camera_y, camera_z, camera_angle
 
 elapsed_time1 = 0
 elapsed_time2 = 0
@@ -600,7 +594,7 @@ while run:
         seconds1 = (elapsed_time1 % 60000) / 1000
         controls_text1 = med_font.render("Movement: wasd | Car setup: c", True, black)
         p1_x, p1_y, p1_angle, p1_vel_x, p1_vel_y, p1_damage, start_time1, p1_best_lap, p1_on_finish, p1_dx, p1_dy = move_player(p1_angle, p1_speed, p1_x, p1_y, p1_accel, p1_vel_x, p1_vel_y, p1_turn, p1_brakes, p1_tires, p1_damage, start_time1, elapsed_time1, p1_best_lap, p1_on_finish, py.K_w, py.K_s, py.K_d, py.K_a)
-        camera1 = camera(p1_x, p1_y, p1_z, p1_dx, p1_dy, camera1, p1_angle)
+        camera1, camera1_x, camera1_y, camera1_z, camera1_angle = camera(p1_x, p1_y, p1_z, p1_dx, p1_dy, camera1, p1_angle)
         if keys[py.K_c]:
             gamestate_1 = 'setup'
     if gamestate_2 == 'playing' and p2_damage < 100:
@@ -609,7 +603,7 @@ while run:
         seconds2 = (elapsed_time2 % 60000) / 1000
         controls_text2 = med_font.render("Movement: arrow keys | Car setup: n", True, black)
         p2_x, p2_y, p2_angle, p2_vel_x, p2_vel_y, p2_damage, start_time2, p2_best_lap, p2_on_finish, p2_dx, p2_dy = move_player(p2_angle, p2_speed, p2_x, p2_y, p2_accel, p2_vel_x, p2_vel_y, p2_turn, p2_brakes, p2_tires, p2_damage, start_time2, elapsed_time2, p2_best_lap, p2_on_finish, py.K_UP, py.K_DOWN, py.K_RIGHT, py.K_LEFT)
-        camera2 = camera(p2_x, p2_y, p2_z, p2_dx, p2_dy, camera2, p2_angle)
+        camera2, camera2_x, camera2_y, camera2_z, camera2_angle = camera(p2_x, p2_y, p2_z, p2_dx, p2_dy, camera2, p2_angle)
         if keys[py.K_n]:
             gamestate_2 = 'setup'
     
@@ -671,11 +665,11 @@ while run:
         tires_text1_1 = med_font.render("Higher numbers: less grippy, higher drifting.", True, black)
         tires_text1_2 = font.render("Tire Settings: 1, 2, 3", True, black)
         if keys[py.K_1]:
-            p1_brakes = 0.75
+            p1_tires = 0.75
         elif keys[py.K_2]:
-            p1_brakes = 0.85
+            p1_tires = 0.85
         elif keys[py.K_3]:
-            p1_brakes = 0.95
+            p1_tires = 0.95
         elif keys[py.K_d]:
             gamestate_1 = 'setup'
     elif gamestate_1 == 'gears':
@@ -748,11 +742,11 @@ while run:
         tires_text2_1 = med_font.render("Higher numbers: less grippy, higher drifting.", True, black)
         tires_text2_2 = font.render("Tire Settings: 6, 7, 8", True, black)
         if keys[py.K_6]:
-            p1_brakes = 0.75
+            p2_tires = 0.75
         elif keys[py.K_7]:
-            p1_brakes = 0.85
+            p2_tires = 0.85
         elif keys[py.K_8]:
-            p1_brakes = 0.95
+            p2_tires = 0.95
         elif keys[py.K_d]:
             gamestate_1 = 'setup'
     elif gamestate_2 == 'gears':
@@ -765,17 +759,30 @@ while run:
             p2_accel = 0.5
         elif keys[py.K_8]:
             p2_accel = 1.0
-        elif keys[py.K_f]:
+        elif keys[py.K_l]:
             gamestate_2 = 'setup'
     py.draw.rect(p1_screen, ground, (0, height // 2, width // 2, height // 2))
     py.draw.rect(p2_screen, ground, (0, height // 2, width // 2, height // 2))
     py.draw.rect(p1_screen, sky, (0, 0, width//2, height//2))
     py.draw.rect(p2_screen, sky, (0, 0, width//2, height//2))
+    for o in objects:
+        if o['job'] == 'P1':
+            o['angle'] = p1_angle
+            o['x'] = p1_x
+            o['y'] = p1_y
+            o['z'] = p1_z
+        elif o['job'] == 'P2':
+            o['angle'] = p2_angle
+            o['x'] = p2_x
+            o['y'] = p2_y
+            o['z'] = p2_z
     if gamestate_1 != 'menu':
-        wall_distances_1 = raycast(p1_screen, p1_angle, p1_x, p1_y)
-        wall_distances_2 = raycast(p2_screen, p2_angle, p2_x, p2_y)
-        render_objects(p1_screen, p1_x, p1_y, p1_angle, p2_x, p2_y, p2_color, objects, camera1, wall_distances_1)
-        render_objects(p2_screen, p2_x, p2_y, p2_angle, p1_x, p1_y, p1_color, objects, camera2, wall_distances_2)
+        wall_distances_1 = raycast(p1_screen, camera1_angle, camera1_x, camera1_y)
+        wall_distances_2 = raycast(p2_screen, camera2_angle, camera2_x, camera2_y)
+        render_objects(p1_screen, camera1_x, camera1_y, camera1_z, camera1_angle, p2_x, p2_y, p2_color, objects, camera1, wall_distances_1)
+        render_objects(p2_screen, camera2_x, camera2_y, camera2_z, camera2_angle, p1_x, p1_y, p1_color, objects, camera2, wall_distances_2)
+    
+
     if gamestate_1 == 'menu':
         p1_screen.blit(menu_text, (10, 10))
     elif gamestate_1 == 'setup':
