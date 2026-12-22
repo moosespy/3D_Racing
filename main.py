@@ -493,50 +493,49 @@ def move_player(angle, speed, x, y, accel_set, vel_x, vel_y, turn, brakes, tires
         damage += current_speed
     return x, y, angle, vel_x, vel_y, damage, start_time, best_lap, on_finish, dx, dy
 def camera(p_x, p_y, p_z, dx, dy, camera, p_angle):
-    if camera == 'exact':
-        camera_x = p_x
-        camera_y = p_y
-        camera_z = p_z
-        camera_angle = p_angle
-    elif camera == 'behind':
-        camera_z = p_z + 0.2
-        camera_angle = p_angle
-        for i in range(46):
-            camera_x = p_x
-            camera_y = p_y
-            row = int(camera_y // tile)
-            col = int(camera_x // tile)
-            camera_cell = grid[row][col]
-            if not (0 <= row < len(grid) and 0 <= col < len(grid[0])):
-                continue
-            camera_x = p_x - (50 - i) * dx
-            camera_y = p_y - (50 - i) * dy
-            cell_h = floor_types[camera_cell][2] if camera_cell in floor_types else 0.0
-            if camera_cell not in (1, 2) and cell_h <= camera_z:
-                break
-    elif camera == 'front':
-        camera_x = p_x
-        camera_y = p_y
-        camera_z = p_z + 0.2
-        camera_angle = p_angle + 180 * math.pi/180
-        i = 0
-        for i in range(46):
-            row = int(camera_y // tile)
-            col = int(camera_x // tile)
-            camera_cell = grid[row][col]
-            if not (0 <= row < len(grid) and 0 <= col < len(grid[0])):
-                continue
-            camera_x = p_x + (50 - i) * dx
-            camera_y = p_y + (50 - i) * dy
-            cell_h = floor_types[camera_cell][2] if camera_cell in floor_types else 0.0
-            if camera_cell not in (1, 2) and cell_h <= camera_z:
-                break
     if keys[py.K_1]:
         camera = 'exact'
     elif keys[py.K_2]:
         camera = 'behind'
     elif keys[py.K_3]:
-        camera = 'front' 
+        camera = 'front'
+    camera_x = p_x
+    camera_y = p_y
+    camera_z = p_z
+    camera_angle = p_angle
+    if camera == 'exact':
+        pass
+    elif camera == 'behind':
+        camera_z = p_z + 0.5
+        camera_x = p_x - 100 * dx
+        camera_y = p_y - 100 * dy
+        for i in range(92):
+            row = int(camera_y // tile)
+            col = int(camera_x // tile)
+            if not (0 <= row < len(grid) and 0 <= col < len(grid[0])):
+                continue
+            camera_cell = grid[row][col]
+            camera_x = p_x - (100 - i) * dx
+            camera_y = p_y - (100 - i) * dy
+            cell_h = floor_types[camera_cell][2] if camera_cell in floor_types else 0.0
+            if camera_cell not in (1, 2) and cell_h <= camera_z:
+                break
+    elif camera == 'front':
+        camera_z = p_z + 0.5
+        camera_x = p_x + 100 * dx
+        camera_y = p_y + 100 * dy
+        camera_angle = p_angle + 180 * math.pi/180
+        for i in range(92):
+            row = int(camera_y // tile)
+            col = int(camera_x // tile)
+            if not (0 <= row < len(grid) and 0 <= col < len(grid[0])):
+                continue
+            camera_cell = grid[row][col]
+            camera_x = p_x + (100 - i) * dx
+            camera_y = p_y + (100 - i) * dy
+            cell_h = floor_types[camera_cell][2] if camera_cell in floor_types else 0.0
+            if camera_cell not in (1, 2) and cell_h <= camera_z:
+                break
     return camera, camera_x, camera_y, camera_z, camera_angle
 
 elapsed_time1 = 0
