@@ -224,10 +224,10 @@ grid1_c = [
     [5.5, 19.5]
 ]
 grid2_c = [
+    [5.5, 19.5],
     [5.5, 4.5],
     [18.5, 4.5],
     [18.5, 19.5],
-    [5.5, 19.5]
 ]
 grid3_c = [
     [5.5, 4.5],
@@ -297,6 +297,7 @@ objects = [
         'vel_y': 0,
         'angle': p2_angle,
         'accel': 0.25,
+        'brakes': 0.75,
         'job': 'Opp1',
         'checkpoints': 0,
         'speed': 2,
@@ -812,16 +813,20 @@ while run:
                 o['vel_x'] += dx * o['accel']
                 o['vel_y'] += dy * o['accel']
             else:
-                o['vel_x'] -= dx * o['accel']
-                o['vel_y'] -= dy * o['accel']
+                o['vel_x'] = (o['vel_x'] + dx * o['accel']) * o['brakes']
+                o['vel_y'] = (o['vel_y'] + dy * o['accel']) * o['brakes']
 
             
             next_chunk_x = grid[int(o['y']//tile)][int((o['x']+o['vel_x']+dx)//tile)]
             next_chunk_y = grid[int((o['y']+o['vel_y']+dy)//tile)][int(o['x']//tile)]
             if next_chunk_x not in (1, 2):
                 o['x'] += o['vel_x']
+            else:
+                o['vel_x'] = 0
             if next_chunk_y not in (1, 2):
                 o['y'] += o['vel_y']
+            else:
+                o['vel_y'] = 0
             if abs(o['x'] - grid_c[o['checkpoints']][0] * tile) < 0.3 * tile and abs(o['y'] - grid_c[o['checkpoints']][1] * tile) < 0.3 * tile:
                 if o['checkpoints'] < len(grid_c) - 1:
                     o['checkpoints'] += 1
