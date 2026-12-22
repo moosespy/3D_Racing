@@ -218,10 +218,10 @@ grids.append(grid2)
 grids.append(grid3)
 grid_cs = []
 grid1_c = [
-    [5.5, 19.5],
-    [5.5, 4.5],
-    [18.5, 4.5],
-    [18.5, 19.5],
+    [4.5, 20.5],
+    [4.5, 3.5],
+    [19.5, 3.5],
+    [19.5, 20.5],
 ]
 grid2_c = [
     [5.5, 19.5],
@@ -811,7 +811,8 @@ while run:
             chunk = grid[int(o['y']//tile)][int(o['x']//tile)]
             grip = 0.5 if chunk == 3 else 1.0
             accel = 0.25 + o['accel'] * 0.25
-            if abs(dist_x) > 1.5 * tile or abs(dist_y) > 1.5 * tile:
+            forward_speed = o['vel_x'] * dx + o['vel_y'] * dy
+            if (abs(dist_x) > 1.0 * tile or abs(dist_y) > 1.0 * tile):
                 o['vel_x'] += dx * accel * grip
                 o['vel_y'] += dy * accel * grip
             else:
@@ -845,11 +846,9 @@ while run:
             else:
                 o['vel_y'] = 0
             
-            if abs(o['x'] - grid_c[o['checkpoints']][0] * tile) < 0.3 * tile and abs(o['y'] - grid_c[o['checkpoints']][1] * tile) < 0.3 * tile:
-                if o['checkpoints'] < len(grid_c) - 1:
-                    o['checkpoints'] += 1
-                else:
-                    o['checkpoints'] = 0
+            if abs(o['x'] - (grid_c[o['checkpoints']][0]+0.5) * tile) < 1.1 * tile and abs(o['y'] - (grid_c[o['checkpoints']][1]+0.5) * tile) < 1.1 * tile:
+                o['checkpoints'] = (o['checkpoints'] + 1) % len(grid_c)
+                print(f"{o['checkpoints']}")
     if gamestate_1 != 'menu':
         wall_distances_1 = raycast(p1_screen, camera1_angle, camera1_x, camera1_y)
         wall_distances_2 = raycast(p2_screen, camera2_angle, camera2_x, camera2_y)
