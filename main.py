@@ -275,24 +275,18 @@ objects = [
         'x': p1_x,
         'y': p1_y,
         'z': p1_z,
-        'vel_x': p1_vel_x,
-        'vel_y': p1_vel_y,
         'angle': p1_angle,
-        'job': 'P1',
         'checkpoints': 0,
-        'speed': p1_speed,
+        'job': 'P1',
         'sprites': [player_f, player_fl, player_l, player_bl, player_b, player_br, player_r, player_fr]
     },
     {
         'x': p2_x,
         'y': p2_y,
         'z': p2_z,
-        'vel_x': p2_vel_x,
-        'vel_y': p2_vel_y,
         'angle': p2_angle,
         'job': 'P2',
         'checkpoints': 0,
-        'speed': p2_speed,
         'sprites': [player_f2, player_fl2, player_l2, player_bl2, player_b2, player_br2, player_r2, player_fr2]
     },
     {
@@ -302,10 +296,11 @@ objects = [
         'vel_x': 0,
         'vel_y': 0,
         'angle': p2_angle,
+        'accel': 0.25,
         'job': 'Opp1',
         'checkpoints': 0,
-        'speed': p2_speed,
-        'sprites': [opp_f, opp_fl, opp_l, opp_bl, opp_b, opp_br, opp_r, opp_fr]
+        'speed': 2,
+        'sprites': [opp_f, opp_fr, opp_r, opp_br, opp_b, opp_bl, opp_l, opp_fl]
     },
 ]
 floor_types = {
@@ -593,7 +588,11 @@ while run:
             p1_x, p1_y = 8.5 * tile, 20.5 * tile
             p2_x, p2_y = 8.5 * tile, 22.5 * tile
             p1_angle = 180.0 * math.pi/180
-            p2_angle = 180.0 * math.pi/180
+            p2_angle = p1_angle
+            for o in objects:
+                if o['job'] == 'Opp1':
+                    o['x'], o['y'] = 9.5 * tile, 20.5 * tile
+                    o['angle'] = p1_angle
         elif keys[py.K_2]:
             grid = grids[1]
             grid_c = grid_cs[1]
@@ -805,16 +804,24 @@ while run:
         elif o['job'] == 'Opp1':
             dist_x = (grid_c[o['checkpoints']][0]*tile - o['x'])
             dist_y = (grid_c[o['checkpoints']][1]*tile - o['y'])
-            o['angle'] = math.atan2(o['vel_y'], o['vel_x'])
+            o['angle'] = math.atan2(dist_y, dist_x)
             dx = math.cos(o['angle']) * o['speed']
             dy = math.sin(o['angle']) * o['speed']
             forward_speed = o['vel_x'] * dx + o['vel_y'] * dy
-            if dist_x > 1.5 * tile or dist_y > 1.5 * tile:
-                o['vel_x'] += dx
-                o['vel_y'] += dy
+            if abs(dist_x) > 1.5 * tile or abs(dist_y) > 1.5 * tile:
+                o['vel_x'] += dx * o['accel']
+                o['vel_y'] += dy * o['accel']
             else:
-                o['vel_x'] -= dx
-                o['vel_y'] -= dy
+                o['vel_x'] -= dx * o['accel']
+                o['vel_y'] -= dy * o['accel']
+
+            
+            next_chunk_x = grid[int(o['y']//tile)][int((o['x']+o['vel_x']+dx)//tile)]
+            next_chunk_y = grid[int((o['y']+o['vel_y']+dy)//tile)][int(o['x']//tile)]
+            if next_chunk_x not in (1, 2):
+                o['x'] += o['vel_x']
+            if next_chunk_y not in (1, 2):
+                o['y'] += o['vel_y']
             if abs(o['x'] - grid_c[o['checkpoints']][0] * tile) < 0.3 * tile and abs(o['y'] - grid_c[o['checkpoints']][1] * tile) < 0.3 * tile:
                 if o['checkpoints'] < len(grid_c) - 1:
                     o['checkpoints'] += 1
