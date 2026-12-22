@@ -31,12 +31,14 @@ night_sky = [25, 25, 112]
 black = [0, 0, 0]
 glass = [50, 77, 126]
 tire = [20, 20, 20]
-p1_dark = [128, 64, 0]
 light = [255, 255, 180]
-p2_dark = [0, 64, 128]
 gravel = [210, 195, 165]
 p1_color = [255, 128, 0]
+p1_dark = [128, 64, 0]
 p2_color = [0, 128, 255]
+p2_dark = [0, 64, 128]
+opp_color = [128, 255, 128]
+opp_dark = [64, 128, 64]
 sky = day_sky
 box = glass
 box_top = tire
@@ -107,6 +109,14 @@ player_b2 = draw_player_b(tire, p2_color, p2_dark, glass, light)
 player_br2 = py.transform.flip(player_bl2, True, False)
 player_r2 = py.transform.flip(player_l2, True, False)
 player_fr2 = py.transform.flip(player_fl2, True, False)
+opp_f = draw_player_f(tire, opp_color, opp_dark, glass, light)
+opp_fl = draw_player_fl(tire, opp_color, opp_dark, glass, light)
+opp_l = draw_player_l(tire, opp_color, opp_dark, glass, light)
+opp_bl = draw_player_bl(tire, opp_color, opp_dark, glass, light)
+opp_b = draw_player_b(tire, opp_color, opp_dark, glass, light)
+opp_br = py.transform.flip(opp_bl, True, False)
+opp_r = py.transform.flip(opp_l, True, False)
+opp_fr = py.transform.flip(opp_fl, True, False)
 
 grid1 = [
     [ 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2 ],
@@ -206,7 +216,28 @@ grids = []
 grids.append(grid1)
 grids.append(grid2)
 grids.append(grid3)
+grid_cs = []
+grid1_c = [
+    [5.5, 4.5],
+    [18.5, 4.5],
+    [18.5, 19.5],
+    [5.5, 19.5]
+]
+grid2_c = [
+    [5.5, 4.5],
+    [18.5, 4.5],
+    [18.5, 19.5],
+    [5.5, 19.5]
+]
+grid3_c = [
+    [5.5, 4.5],
+    [18.5, 4.5],
+    [18.5, 19.5],
+    [5.5, 19.5]
+]
+grid_cs.append(grid1_c)
 grid = grids[0]
+grid_c = grid_cs[0]
 p1_speed_aero = 1
 p1_turn_aero = 0.04
 p1_brakes = 0.3
@@ -263,7 +294,19 @@ objects = [
         'checkpoints': 0,
         'speed': p2_speed,
         'sprites': [player_f2, player_fl2, player_l2, player_bl2, player_b2, player_br2, player_r2, player_fr2]
-    }
+    },
+    {
+        'x': p1_x,
+        'y': p2_y,
+        'z': p1_z,
+        'vel_x': 0,
+        'vel_y': 0,
+        'angle': p2_angle,
+        'job': 'Opp1',
+        'checkpoints': 0,
+        'speed': p2_speed,
+        'sprites': [opp_f, opp_fl, opp_l, opp_bl, opp_b, opp_br, opp_r, opp_fr]
+    },
 ]
 floor_types = {
     3:(gravel, gravel, 0.0),
@@ -392,7 +435,7 @@ def render_objects(screen, p_x, p_y, p_z, p_angle, px2, py2, color, objects, cam
         
         if sprite_w <= 0 or sprite_h <= 0:
             continue
-        if o['job'] != 'P1':
+        if o['job'] != 'P1' and o['job'] != 'P2':
             num_angles = len(o['sprites'])
             view_angle = math.atan2(-dy, -dx)
             rel_angle = (view_angle - o['angle']) % (2 * math.pi)
@@ -400,9 +443,9 @@ def render_objects(screen, p_x, p_y, p_z, p_angle, px2, py2, color, objects, cam
             sprite_idx = int((rel_angle + slice_size / 2) % (2 * math.pi) / slice_size)
             chosen_sprite = o['sprites'][sprite_idx]
         elif camera == 'behind':
-            chosen_sprite = o['sprites'][0]
+            chosen_sprite = o['sprites'][4]
         else:
-            chosen_sprite = o['sprites'][1]
+            chosen_sprite = o['sprites'][0]
         scaled_sprite = py.transform.scale(chosen_sprite, (sprite_w, sprite_h))
         floor_y = height//2 + proj_height / 2
         draw_x = int(screen_x - sprite_w / 2)
@@ -544,6 +587,7 @@ while run:
         menu_text = font.render("Choose a track: 1, 2, 3", True, black)
         if keys[py.K_1]:
             grid = grids[0]
+            grid_c = grid_cs[0]
             gamestate_1 = 'playing'
             gamestate_2 = 'playing'
             p1_x, p1_y = 8.5 * tile, 20.5 * tile
@@ -552,6 +596,7 @@ while run:
             p2_angle = 180.0 * math.pi/180
         elif keys[py.K_2]:
             grid = grids[1]
+            grid_c = grid_cs[1]
             gamestate_1 = 'playing'
             gamestate_2 = 'playing'
             p1_x, p1_y = 13.5 * tile, 3.5 * tile
@@ -560,6 +605,7 @@ while run:
             p2_angle = 0.0 * math.pi/180
         elif keys[py.K_3]:
             grid = grids[2]
+            grid_c = grid_cs[2]
             gamestate_1 = 'playing'
             gamestate_2 = 'playing'
             p1_x, p1_y = 49.5 * tile, 26.5 * tile
@@ -756,6 +802,24 @@ while run:
             o['x'] = p2_x
             o['y'] = p2_y
             o['z'] = p2_z
+        elif o['job'] == 'Opp1':
+            dist_x = (grid_c[o['checkpoints']][0]*tile - o['x'])
+            dist_y = (grid_c[o['checkpoints']][1]*tile - o['y'])
+            o['angle'] = math.atan2(o['vel_y'], o['vel_x'])
+            dx = math.cos(o['angle']) * o['speed']
+            dy = math.sin(o['angle']) * o['speed']
+            forward_speed = o['vel_x'] * dx + o['vel_y'] * dy
+            if dist_x > 1.5 * tile or dist_y > 1.5 * tile:
+                o['vel_x'] += dx
+                o['vel_y'] += dy
+            else:
+                o['vel_x'] -= dx
+                o['vel_y'] -= dy
+            if abs(o['x'] - grid_c[o['checkpoints']][0] * tile) < 0.3 * tile and abs(o['y'] - grid_c[o['checkpoints']][1] * tile) < 0.3 * tile:
+                if o['checkpoints'] < len(grid_c) - 1:
+                    o['checkpoints'] += 1
+                else:
+                    o['checkpoints'] = 0
     if gamestate_1 != 'menu':
         wall_distances_1 = raycast(p1_screen, camera1_angle, camera1_x, camera1_y)
         wall_distances_2 = raycast(p2_screen, camera2_angle, camera2_x, camera2_y)
