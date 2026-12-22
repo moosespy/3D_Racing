@@ -366,25 +366,6 @@ def raycast(screen, p_angle, p_x, p_y):
         wall_distances.append(wall_distance)
     return wall_distances
 def render_objects(screen, p_x, p_y, p_z, p_angle, px2, py2, color, objects, camera, wall_distances):
-    '''
-    dx = px2 - p_x
-    dy = py2 - p_y
-    dist = math.hypot(dx, dy)
-    angle = math.atan2(dy, dx)
-    angle = (angle - p_angle + math.pi) % (2 * math.pi) - math.pi
-    dist = dist * math.cos(angle)
-    player_size = min(height, (tile * height / 2) / (dist + 0.0001))
-    screen_x = (0.5 + angle / fov) * width
-    screen_y = height // 2 + player_size * 0.5
-    start_ray = int((screen_x - player_size / 2) // scale)
-    end_ray = int((screen_x + player_size / 2) // scale)
-    for ray in range(max(0, start_ray), min(num_rays, end_ray + 1)):
-        if dist < wall_distances[ray]:
-            norm_x = ((ray * scale) - screen_x) / (player_size / 2 + 0.0001)
-            if abs(norm_x) <= 1.0:
-                slice_h = player_size * math.sqrt(1 - norm_x ** 2)
-                py.draw.rect(screen, color, (ray * scale, screen_y - slice_h / 2, scale + 1, slice_h))
-    '''
     visible_objects = []
     for o in objects:
         dx = o['x'] - p_x
@@ -492,12 +473,12 @@ def move_player(angle, speed, x, y, accel_set, vel_x, vel_y, turn, brakes, tires
         vel_y *= -0.4
         damage += current_speed
     return x, y, angle, vel_x, vel_y, damage, start_time, best_lap, on_finish, dx, dy
-def camera(p_x, p_y, p_z, dx, dy, camera, p_angle):
-    if keys[py.K_1]:
+def camera(p_x, p_y, p_z, dx, dy, camera, p_angle, cam_1, cam_2, cam_3):
+    if keys[cam_1]:
         camera = 'exact'
-    elif keys[py.K_2]:
+    elif keys[cam_2]:
         camera = 'behind'
-    elif keys[py.K_3]:
+    elif keys[cam_3]:
         camera = 'front'
     camera_x = p_x
     camera_y = p_y
@@ -506,7 +487,7 @@ def camera(p_x, p_y, p_z, dx, dy, camera, p_angle):
     if camera == 'exact':
         pass
     elif camera == 'behind':
-        camera_z = p_z + 0.5
+        camera_z = p_z + 0.15
         camera_x = p_x - 100 * dx
         camera_y = p_y - 100 * dy
         for i in range(92):
@@ -521,7 +502,7 @@ def camera(p_x, p_y, p_z, dx, dy, camera, p_angle):
             if camera_cell not in (1, 2) and cell_h <= camera_z:
                 break
     elif camera == 'front':
-        camera_z = p_z + 0.5
+        camera_z = p_z + 0.15
         camera_x = p_x + 100 * dx
         camera_y = p_y + 100 * dy
         camera_angle = p_angle + 180 * math.pi/180
@@ -591,18 +572,18 @@ while run:
         elapsed_time1 = py.time.get_ticks() - start_time1
         minutes1 = elapsed_time1 // 60000
         seconds1 = (elapsed_time1 % 60000) / 1000
-        controls_text1 = med_font.render("Movement: wasd | Car setup: c", True, black)
+        controls_text1 = med_font.render("Move: wasd | Setup: c | Camera: 1, 2, 3", True, black)
         p1_x, p1_y, p1_angle, p1_vel_x, p1_vel_y, p1_damage, start_time1, p1_best_lap, p1_on_finish, p1_dx, p1_dy = move_player(p1_angle, p1_speed, p1_x, p1_y, p1_accel, p1_vel_x, p1_vel_y, p1_turn, p1_brakes, p1_tires, p1_damage, start_time1, elapsed_time1, p1_best_lap, p1_on_finish, py.K_w, py.K_s, py.K_d, py.K_a)
-        camera1, camera1_x, camera1_y, camera1_z, camera1_angle = camera(p1_x, p1_y, p1_z, p1_dx, p1_dy, camera1, p1_angle)
+        camera1, camera1_x, camera1_y, camera1_z, camera1_angle = camera(p1_x, p1_y, p1_z, p1_dx, p1_dy, camera1, p1_angle, py.K_1, py.K_2, py.K_3)
         if keys[py.K_c]:
             gamestate_1 = 'setup'
     if gamestate_2 == 'playing' and p2_damage < 100:
         elapsed_time2 = py.time.get_ticks() - start_time2
         minutes2 = elapsed_time2 // 60000
         seconds2 = (elapsed_time2 % 60000) / 1000
-        controls_text2 = med_font.render("Movement: arrow keys | Car setup: n", True, black)
+        controls_text2 = med_font.render("Move: arrows | Setup: n | Camera: 8, 9, 0", True, black)
         p2_x, p2_y, p2_angle, p2_vel_x, p2_vel_y, p2_damage, start_time2, p2_best_lap, p2_on_finish, p2_dx, p2_dy = move_player(p2_angle, p2_speed, p2_x, p2_y, p2_accel, p2_vel_x, p2_vel_y, p2_turn, p2_brakes, p2_tires, p2_damage, start_time2, elapsed_time2, p2_best_lap, p2_on_finish, py.K_UP, py.K_DOWN, py.K_RIGHT, py.K_LEFT)
-        camera2, camera2_x, camera2_y, camera2_z, camera2_angle = camera(p2_x, p2_y, p2_z, p2_dx, p2_dy, camera2, p2_angle)
+        camera2, camera2_x, camera2_y, camera2_z, camera2_angle = camera(p2_x, p2_y, p2_z, p2_dx, p2_dy, camera2, p2_angle, py.K_8, py.K_9, py.K_0)
         if keys[py.K_n]:
             gamestate_2 = 'setup'
     
@@ -822,7 +803,7 @@ while run:
             damage_text1_1 = med_font.render("Restart the game to try again.", True, black)
         p1_screen.blit(damage_text1, (10, height - 95))
         p1_screen.blit(damage_text1_1, (10, height - 70))
-        p1_screen.blit(controls_text1, (85, height - 40))
+        p1_screen.blit(controls_text1, (50, height - 40))
     if gamestate_2 == 'setup':
         p2_screen.blit(setup_text2, (10, 10))
         p2_screen.blit(setup_text2_1, (10, 40))
@@ -861,7 +842,7 @@ while run:
             damage_text2_1 = med_font.render("Restart the game to try again.", True, black)
         p2_screen.blit(damage_text2, (10, height - 95))
         p2_screen.blit(damage_text2_1, (10, height - 70))
-        p2_screen.blit(controls_text2, (75, height - 40))
+        p2_screen.blit(controls_text2, (50, height - 40))
     
     screen.blit(p1_screen, (0, 0))
     screen.blit(p2_screen, (width//2, 0))
