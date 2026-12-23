@@ -239,6 +239,7 @@ grid3_c = [
 grid_cs.append(grid1_c)
 grid = grids[0]
 grid_c = grid_cs[0]
+
 p1_speed_aero = 1
 p1_turn_aero = 0.04
 p1_brakes = 0.3
@@ -254,6 +255,7 @@ p1_vel_y = 0
 p1_damage = 0
 p1_best_lap = 'n'
 p1_on_finish = False
+
 p2_speed_aero = 1
 p2_turn_aero = 0.04
 p2_brakes = 0.3
@@ -269,15 +271,20 @@ p2_vel_y = 0
 p2_damage = 0
 p2_best_lap = 'n'
 p2_on_finish = False
+
+gamestate_1 = 'menu'
+gamestate_2 = 'menu'
+p1_checkpoints = [0]
+p2_checkpoints = [0]
 camera1 = 'exact'
 camera2 = 'exact'
+
 objects = [
     {
         'x': p1_x,
         'y': p1_y,
         'z': p1_z,
         'angle': p1_angle,
-        'checkpoints': 0,
         'job': 'P1',
         'sprites': [player_f, player_fl, player_l, player_bl, player_b, player_br, player_r, player_fr]
     },
@@ -287,7 +294,6 @@ objects = [
         'z': p2_z,
         'angle': p2_angle,
         'job': 'P2',
-        'checkpoints': 0,
         'sprites': [player_f2, player_fl2, player_l2, player_bl2, player_b2, player_br2, player_r2, player_fr2]
     },
     {
@@ -319,9 +325,6 @@ floor_types = {
     8:(box, box_top, 1.2),
     9:(box, box_top, 1.5)
 }
-gamestate_1 = 'menu'
-gamestate_2 = 'menu'
-
 def raycast(screen, p_angle, p_x, p_y):
     wall_distances = []
     start_angle = p_angle - fov / 2
@@ -459,7 +462,7 @@ def render_objects(screen, p_x, p_y, p_z, p_angle, px2, py2, color, objects, cam
                 ray_idx = int(num_rays * px / screen.get_width())
                 if 0 <= ray_idx < len(wall_distances) and perp_dist < wall_distances[ray_idx]:
                     screen.blit(scaled_sprite, (px, draw_y), (stripe, 0, 1, sprite_h))
-def move_player(angle, speed, x, y, accel_set, vel_x, vel_y, turn, brakes, tires, damage, start_time, time, best_lap, on_finish, up, down, right, left):
+def move_player(angle, speed, x, y, accel_set, vel_x, vel_y, turn, brakes, tires, damage, start_time, time, best_lap, on_finish, up, down, right, left, checkpoints):
     dx = math.cos(angle) * speed
     dy = math.sin(angle) * speed
     right_x = -dy
@@ -467,12 +470,17 @@ def move_player(angle, speed, x, y, accel_set, vel_x, vel_y, turn, brakes, tires
     chunk = grid[int(y//tile)][int(x//tile)]
     forward_speed = vel_x * dx + vel_y * dy
     accel = 0.25 + (accel_set * 0.25)
+    dist_x = ((grid_c[checkpoints[0]][0]+0.5)*tile - x)
+    dist_y = ((grid_c[checkpoints[0]][1]+0.5)*tile - y)
+    if (abs(dist_x) < 2.5 * tile and abs(dist_y) < 2.5 * tile):
+        checkpoints.insert(0, (checkpoints[0] + 1) % len(grid_c))
     if chunk == 4:
-        if not on_finish:
+        if not on_finish and checkpoints == [0, 3, 2, 1, 0]:
             if best_lap == 'n':
                 best_lap = time
             elif time < best_lap:
                 best_lap = time
+            checkpoints = [0]
             start_time = py.time.get_ticks()
             on_finish = True
     else:
@@ -517,7 +525,7 @@ def move_player(angle, speed, x, y, accel_set, vel_x, vel_y, turn, brakes, tires
     else:
         vel_y *= -0.4
         damage += current_speed
-    return x, y, angle, vel_x, vel_y, damage, start_time, best_lap, on_finish, dx, dy
+    return x, y, angle, vel_x, vel_y, damage, start_time, best_lap, on_finish, dx, dy, checkpoints
 def camera(p_x, p_y, p_z, dx, dy, camera, p_angle, cam_1, cam_2, cam_3):
     if keys[cam_1]:
         camera = 'exact'
@@ -629,7 +637,7 @@ while run:
         minutes1 = elapsed_time1 // 60000
         seconds1 = (elapsed_time1 % 60000) / 1000
         controls_text1 = med_font.render("Move: wasd | Setup: c | Camera: 1, 2, 3", True, black)
-        p1_x, p1_y, p1_angle, p1_vel_x, p1_vel_y, p1_damage, start_time1, p1_best_lap, p1_on_finish, p1_dx, p1_dy = move_player(p1_angle, p1_speed, p1_x, p1_y, p1_accel, p1_vel_x, p1_vel_y, p1_turn, p1_brakes, p1_tires, p1_damage, start_time1, elapsed_time1, p1_best_lap, p1_on_finish, py.K_w, py.K_s, py.K_d, py.K_a)
+        p1_x, p1_y, p1_angle, p1_vel_x, p1_vel_y, p1_damage, start_time1, p1_best_lap, p1_on_finish, p1_dx, p1_dy, p1_checkpoints = move_player(p1_angle, p1_speed, p1_x, p1_y, p1_accel, p1_vel_x, p1_vel_y, p1_turn, p1_brakes, p1_tires, p1_damage, start_time1, elapsed_time1, p1_best_lap, p1_on_finish, py.K_w, py.K_s, py.K_d, py.K_a, p1_checkpoints)
         camera1, camera1_x, camera1_y, camera1_z, camera1_angle = camera(p1_x, p1_y, p1_z, p1_dx, p1_dy, camera1, p1_angle, py.K_1, py.K_2, py.K_3)
         if keys[py.K_c]:
             gamestate_1 = 'setup'
@@ -638,7 +646,7 @@ while run:
         minutes2 = elapsed_time2 // 60000
         seconds2 = (elapsed_time2 % 60000) / 1000
         controls_text2 = med_font.render("Move: arrows | Setup: n | Camera: 8, 9, 0", True, black)
-        p2_x, p2_y, p2_angle, p2_vel_x, p2_vel_y, p2_damage, start_time2, p2_best_lap, p2_on_finish, p2_dx, p2_dy = move_player(p2_angle, p2_speed, p2_x, p2_y, p2_accel, p2_vel_x, p2_vel_y, p2_turn, p2_brakes, p2_tires, p2_damage, start_time2, elapsed_time2, p2_best_lap, p2_on_finish, py.K_UP, py.K_DOWN, py.K_RIGHT, py.K_LEFT)
+        p2_x, p2_y, p2_angle, p2_vel_x, p2_vel_y, p2_damage, start_time2, p2_best_lap, p2_on_finish, p2_dx, p2_dy, p2_checkpoints = move_player(p2_angle, p2_speed, p2_x, p2_y, p2_accel, p2_vel_x, p2_vel_y, p2_turn, p2_brakes, p2_tires, p2_damage, start_time2, elapsed_time2, p2_best_lap, p2_on_finish, py.K_UP, py.K_DOWN, py.K_RIGHT, py.K_LEFT, p2_checkpoints)
         camera2, camera2_x, camera2_y, camera2_z, camera2_angle = camera(p2_x, p2_y, p2_z, p2_dx, p2_dy, camera2, p2_angle, py.K_8, py.K_9, py.K_0)
         if keys[py.K_n]:
             gamestate_2 = 'setup'
