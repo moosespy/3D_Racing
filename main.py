@@ -569,6 +569,7 @@ elapsed_time2 = 0
 counter = 0
 run = True
 while run:
+    screen.fill((0, 0, 0))
     for event in py.event.get():
         if event.type == py.QUIT:
             run = False
@@ -949,23 +950,22 @@ while run:
     screen.blit(p2_screen, (width//2 + 125, 0))
     py.draw.rect(screen, black, (500, 0, 125, height))
     if p1_best_lap != 'n':
-        best_lap1 = font.render(f"Best lap: {p1_best_lap//60000}:{(p1_best_lap % 60000) / 1000}", True, white)
+        best_lap1 = font.render(f"P1: {p1_best_lap//60000}:{(p1_best_lap % 60000) / 1000}", True, white)
     else:
-        best_lap1 = font.render("No time set", True, white)
+        best_lap1 = font.render("P1: No time set", True, white)
     screen.blit(best_lap1, (width//2-115, 10))
     if p2_best_lap != 'n':
-        best_lap2 = font.render(f"Best lap: {p2_best_lap//60000}:{(p2_best_lap % 60000) / 1000}", True, white)
+        best_lap2 = font.render(f"P2: {p2_best_lap//60000}:{(p2_best_lap % 60000) / 1000}", True, white)
     else:
-        best_lap2 = font.render("No time set", True, white)
+        best_lap2 = font.render("P2: No time set", True, white)
     screen.blit(best_lap2, (width//2-115, 40))
     for o in objects:
         if o['job'] == "Opp1":
             if o['bestlap'] == 'n':
-                opp_text = font.render("No time set", True, white)
+                opp_text = font.render("Opp: No time set", True, white)
             else:
                 opp_text = font.render(f"Opp: {o['bestlap']//60000}:{(o['bestlap'] % 60000)/1000}", True, white)
-    screen.blit(opp_text, (width//2 - 115, 70))
-    py.draw.line(screen, black, (width//2, 0), (width//2, height), width=2)
+    screen.blit(opp_text, (width//2-115, 70))
 
     dt = min(clock.tick(60) / 1000, 0.05)
     py.display.update()
