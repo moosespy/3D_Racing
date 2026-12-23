@@ -867,7 +867,6 @@ while run:
                 o['vel_y'] = 0
             if abs(o['x'] - (grid_c[o['checkpoints']][0]+0.5) * tile) < 1.5 * tile and abs(o['y'] - (grid_c[o['checkpoints']][1]+0.5) * tile) < 1.5 * tile:
                 o['checkpoints'] = (o['checkpoints'] + 1) % len(grid_c)
-                print(f"{o['checkpoints']}")
     if gamestate_1 != 'menu':
         wall_distances_1 = raycast(p1_screen, camera1_angle, camera1_x, camera1_y)
         wall_distances_2 = raycast(p2_screen, camera2_angle, camera2_x, camera2_y)
@@ -949,23 +948,26 @@ while run:
     screen.blit(p1_screen, (0, 0))
     screen.blit(p2_screen, (width//2 + 125, 0))
     py.draw.rect(screen, black, (500, 0, 125, height))
+    laps = {'p1': p1_best_lap if p1_best_lap != 'n' else 10^9999, 'p2': p2_best_lap if p2_best_lap != 'n' else 10^9999}
     if p1_best_lap != 'n':
         best_lap1 = font.render(f"P1: {p1_best_lap//60000}:{(p1_best_lap % 60000) / 1000}", True, white)
     else:
         best_lap1 = font.render("P1: No time set", True, white)
-    screen.blit(best_lap1, (width//2-115, 10))
     if p2_best_lap != 'n':
         best_lap2 = font.render(f"P2: {p2_best_lap//60000}:{(p2_best_lap % 60000) / 1000}", True, white)
     else:
         best_lap2 = font.render("P2: No time set", True, white)
-    screen.blit(best_lap2, (width//2-115, 40))
     for o in objects:
         if o['job'] == "Opp1":
+            laps["opp"] = o['bestlap'] if o['bestlap'] != 'n' else 10^9999
             if o['bestlap'] == 'n':
                 opp_text = font.render("Opp: No time set", True, white)
             else:
                 opp_text = font.render(f"Opp: {o['bestlap']//60000}:{(o['bestlap'] % 60000)/1000}", True, white)
-    screen.blit(opp_text, (width//2-115, 70))
+    ordered_laps = sorted(laps, key=laps.get)
+    screen.blit(best_lap1, (width//2-115, 10 if ordered_laps[0] == "p1" else 40 if ordered_laps[1] == "p1" else 70))
+    screen.blit(best_lap2, (width//2-115, 10 if ordered_laps[0] == "p2" else 40 if ordered_laps[1] == "p2" else 70))
+    screen.blit(opp_text, (width//2-115, 10 if ordered_laps[0] == "opp" else 40 if ordered_laps[1] == "opp" else 70))
 
     dt = min(clock.tick(60) / 1000, 0.05)
     py.display.update()
