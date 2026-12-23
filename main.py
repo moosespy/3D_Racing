@@ -218,10 +218,10 @@ grids.append(grid2)
 grids.append(grid3)
 grid_cs = []
 grid1_c = [
-    [4.5, 20.5],
-    [4.5, 3.5],
-    [19.5, 3.5],
-    [19.5, 20.5],
+    [3.5, 20.5],
+    [3.5, 2.5],
+    [20.5, 2.5],
+    [20.5, 20.5],
 ]
 grid2_c = [
     [5.5, 19.5],
@@ -806,27 +806,28 @@ while run:
             dist_x = ((grid_c[o['checkpoints']][0]+0.5)*tile - o['x'])
             dist_y = ((grid_c[o['checkpoints']][1]+0.5)*tile - o['y'])
             o['angle'] = math.atan2(dist_y, dist_x)
-            dx = math.cos(o['angle'])
-            dy = math.sin(o['angle'])
+            dx = math.cos(o['angle']) * o['speed']
+            dy = math.sin(o['angle']) * o['speed']
             chunk = grid[int(o['y']//tile)][int(o['x']//tile)]
             grip = 0.5 if chunk == 3 else 1.0
             accel = 0.25 + o['accel'] * 0.25
-            forward_speed = o['vel_x'] * dx + o['vel_y'] * dy
-            if (abs(dist_x) > 1.0 * tile or abs(dist_y) > 1.0 * tile):
+            forward_speed = math.hypot(dx, dy)
+            if (abs(dist_x) > 2.5 * tile or abs(dist_y) > 2.5 * tile):
                 o['vel_x'] += dx * accel * grip
                 o['vel_y'] += dy * accel * grip
             else:
-                o['vel_x'] -= (dx * accel) * o['brakes'] * grip
-                o['vel_y'] -= (dy * accel) * o['brakes'] * grip
+                if forward_speed > 2.0:
+                    o['vel_x'] -= (dx * accel) * o['brakes'] * grip
+                    o['vel_y'] -= (dy * accel) * o['brakes'] * grip
             forward_speed = o['vel_x'] * dx + o['vel_y'] * dy
             lateral_speed = o['vel_x'] * -1 * dy + o['vel_y'] * dx
             forward_speed *= 0.98 - o['accel'] * 0.032
-            lateral_speed *= 0.99
+            lateral_speed *= 0.85
             o['vel_x'] = (dx * forward_speed) + (-dy * lateral_speed)
             o['vel_y'] = (dy * forward_speed) + (dx * lateral_speed)
 
             tile_x = int(o['x']//tile)
-            tile_y = int(o['y']//tile)  
+            tile_y = int(o['y']//tile)
             next_tile_x = int((o['x']+o['vel_x']+dx)//tile)
             next_tile_y = int((o['y']+o['vel_y']+dy)//tile)
             if 0 <= tile_y < len(grid) and 0 <= next_tile_x < len(grid[0]):
@@ -845,8 +846,7 @@ while run:
                 o['y'] += o['vel_y']
             else:
                 o['vel_y'] = 0
-            
-            if abs(o['x'] - (grid_c[o['checkpoints']][0]+0.5) * tile) < 1.1 * tile and abs(o['y'] - (grid_c[o['checkpoints']][1]+0.5) * tile) < 1.1 * tile:
+            if abs(o['x'] - (grid_c[o['checkpoints']][0]+0.5) * tile) < 1.5 * tile and abs(o['y'] - (grid_c[o['checkpoints']][1]+0.5) * tile) < 1.5 * tile:
                 o['checkpoints'] = (o['checkpoints'] + 1) % len(grid_c)
                 print(f"{o['checkpoints']}")
     if gamestate_1 != 'menu':
