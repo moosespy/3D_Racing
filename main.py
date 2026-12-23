@@ -4,11 +4,11 @@ import math
 import random
 py.init()
 
-width = 1000
+width = 1250
 height = 500
 screen = py.display.set_mode((width, height))
-p1_screen = py.Surface((width/2, height))
-p2_screen = py.Surface((width/2, height))
+p1_screen = py.Surface((500, height))
+p2_screen = py.Surface((500, height))
 
 fov = math.pi / 3
 num_rays = 120
@@ -29,6 +29,7 @@ finish = [255, 255, 255]
 day_sky = [118, 214, 255]
 night_sky = [25, 25, 112]
 black = [0, 0, 0]
+white = [255, 255, 255]
 glass = [50, 77, 126]
 tire = [20, 20, 20]
 light = [255, 255, 180]
@@ -298,9 +299,14 @@ objects = [
         'angle': p2_angle,
         'accel': 0.5,
         'brakes': 0.25,
+        'tires': 0.85,
         'job': 'Opp1',
         'checkpoints': 0,
         'speed': 1,
+        'etime': 0.0,    #elapsed
+        'stime': 0.0,   #start
+        'bestlap': 'n',
+        'on_finish': False,
         'sprites': [opp_f, opp_fr, opp_r, opp_br, opp_b, opp_bl, opp_l, opp_fl]
     },
 ]
@@ -614,6 +620,9 @@ while run:
             p2_angle = 180.0 * math.pi/180
         start_time1 = py.time.get_ticks()
         start_time2 = py.time.get_ticks()
+        for o in objects:
+            if o['job'] == 'Opp1':
+                o['stime'] = py.time.get_ticks()
     if gamestate_1 == 'playing' and p1_damage < 100:
         elapsed_time1 = py.time.get_ticks() - start_time1
         minutes1 = elapsed_time1 // 60000
@@ -803,6 +812,7 @@ while run:
             o['y'] = p2_y
             o['z'] = p2_z
         elif o['job'] == 'Opp1':
+            o['etime'] = py.time.get_ticks() - o['stime']
             dist_x = ((grid_c[o['checkpoints']][0]+0.5)*tile - o['x'])
             dist_y = ((grid_c[o['checkpoints']][1]+0.5)*tile - o['y'])
             o['angle'] = math.atan2(dist_y, dist_x)
@@ -811,6 +821,14 @@ while run:
             chunk = grid[int(o['y']//tile)][int(o['x']//tile)]
             grip = 0.5 if chunk == 3 else 1.0
             accel = 0.25 + o['accel'] * 0.25
+            if chunk == 4:
+                if not o['on_finish']:
+                    if o['bestlap'] == 'n' or o['etime'] < o['bestlap']:
+                        o['bestlap'] = o['etime']
+                    start_time = py.time.get_ticks()
+                    o['on_finish'] = True
+            else:
+                o['on_finish'] = False
             forward_speed = math.hypot(dx, dy)
             if (abs(dist_x) > 2.5 * tile or abs(dist_y) > 2.5 * tile):
                 o['vel_x'] += dx * accel * grip
@@ -821,7 +839,7 @@ while run:
                     o['vel_y'] -= (dy * accel) * o['brakes'] * grip
             forward_speed = o['vel_x'] * dx + o['vel_y'] * dy
             lateral_speed = o['vel_x'] * -1 * dy + o['vel_y'] * dx
-            forward_speed *= 0.98 - o['accel'] * 0.032
+            forward_speed *= 0.98 + (o['tires'] * 0.032) - o['accel'] * 0.032
             lateral_speed *= 0.85
             o['vel_x'] = (dx * forward_speed) + (-dy * lateral_speed)
             o['vel_y'] = (dy * forward_speed) + (dx * lateral_speed)
@@ -883,11 +901,6 @@ while run:
     elif gamestate_1 == 'playing':
         time_text1 = font.render(f"Time:{minutes1:2}:{seconds1:2}", True, black)
         p1_screen.blit(time_text1, (10, 10))
-        if p1_best_lap != 'n':
-            best_lap1 = font.render(f"Best lap: {p1_best_lap//60000}:{(p1_best_lap % 60000) / 1000}", True, black)
-        else:
-            best_lap1 = font.render("No time set", True, black)
-        p1_screen.blit(best_lap1, (width/2-250, 10))
         if p1_damage < 100:
             damage_text1 = font.render(f"Damage: {round(p1_damage, 2)}", True, black)
             damage_text1_1 = med_font.render(f"100 damage: undrivable car.", True, black)
@@ -922,11 +935,6 @@ while run:
     elif gamestate_2 == 'playing':
         time_text2 = font.render(f"Time:{minutes2:2}:{seconds2:2}", True, black)
         p2_screen.blit(time_text2, (10, 10))
-        if p2_best_lap != 'n':
-            best_lap2 = font.render(f"Best lap: {p2_best_lap//60000}:{(p2_best_lap % 60000) / 1000}", True, black)
-        else:
-            best_lap2 = font.render("No time set", True, black)
-        p2_screen.blit(best_lap2, (width/2-250, 10))
         if p2_damage < 100:
             damage_text2 = font.render(f"Damage: {round(p2_damage, 2)}", True, black)
             damage_text2_1 = med_font.render("100 damage: undrivable car.", True, black)
@@ -938,7 +946,25 @@ while run:
         p2_screen.blit(controls_text2, (50, height - 40))
     
     screen.blit(p1_screen, (0, 0))
-    screen.blit(p2_screen, (width//2, 0))
+    screen.blit(p2_screen, (width//2 + 125, 0))
+    py.draw.rect(screen, black, (500, 0, 125, height))
+    if p1_best_lap != 'n':
+        best_lap1 = font.render(f"Best lap: {p1_best_lap//60000}:{(p1_best_lap % 60000) / 1000}", True, white)
+    else:
+        best_lap1 = font.render("No time set", True, white)
+    screen.blit(best_lap1, (width//2-115, 10))
+    if p2_best_lap != 'n':
+        best_lap2 = font.render(f"Best lap: {p2_best_lap//60000}:{(p2_best_lap % 60000) / 1000}", True, white)
+    else:
+        best_lap2 = font.render("No time set", True, white)
+    screen.blit(best_lap2, (width//2-115, 40))
+    for o in objects:
+        if o['job'] == "Opp1":
+            if o['bestlap'] == 'n':
+                opp_text = font.render("No time set", True, white)
+            else:
+                opp_text = font.render(f"Opp: {o['bestlap']//60000}:{(o['bestlap'] % 60000)/1000}", True, white)
+    screen.blit(opp_text, (width//2 - 115, 70))
     py.draw.line(screen, black, (width//2, 0), (width//2, height), width=2)
 
     dt = min(clock.tick(60) / 1000, 0.05)
