@@ -4,6 +4,10 @@ import math
 import random
 py.init()
 
+#Menu state: 1, 2, 3 to choose tracks
+#Playing state: wasd, arrow keys to move; c, n for setup; t, y, u, g, h, j for camera
+#Setup 1/2: q, w, e, r, a, s, d, f, y, u, i, o, h, j, k, l
+
 width = 1250
 height = 500
 screen = py.display.set_mode((width, height))
@@ -663,7 +667,7 @@ while run:
         seconds1 = (elapsed_time1 % 60000) / 1000
         controls_text1 = med_font.render("Move: wasd | Setup: c | Camera: 1, 2, 3", True, black)
         p1_x, p1_y, p1_angle, p1_vel_x, p1_vel_y, p1_damage, start_time1, p1_best_lap, p1_on_finish, p1_dx, p1_dy, p1_checkpoints = move_player(p1_angle, p1_speed, p1_x, p1_y, p1_accel, p1_vel_x, p1_vel_y, p1_turn, p1_brakes, p1_tires, p1_damage, start_time1, elapsed_time1, p1_best_lap, p1_on_finish, py.K_w, py.K_s, py.K_d, py.K_a, p1_checkpoints)
-        camera1, camera1_x, camera1_y, camera1_z, camera1_angle = camera(p1_x, p1_y, p1_z, p1_dx, p1_dy, camera1, p1_angle, py.K_1, py.K_2, py.K_3)
+        camera1, camera1_x, camera1_y, camera1_z, camera1_angle = camera(p1_x, p1_y, p1_z, p1_dx, p1_dy, camera1, p1_angle, py.K_t, py.K_y, py.K_u)
         if keys[py.K_c]:
             gamestate_1 = 'setup'
     if gamestate_2 == 'playing' and p2_damage < 100:
@@ -672,7 +676,7 @@ while run:
         seconds2 = (elapsed_time2 % 60000) / 1000
         controls_text2 = med_font.render("Move: arrows | Setup: n | Camera: 8, 9, 0", True, black)
         p2_x, p2_y, p2_angle, p2_vel_x, p2_vel_y, p2_damage, start_time2, p2_best_lap, p2_on_finish, p2_dx, p2_dy, p2_checkpoints = move_player(p2_angle, p2_speed, p2_x, p2_y, p2_accel, p2_vel_x, p2_vel_y, p2_turn, p2_brakes, p2_tires, p2_damage, start_time2, elapsed_time2, p2_best_lap, p2_on_finish, py.K_UP, py.K_DOWN, py.K_RIGHT, py.K_LEFT, p2_checkpoints)
-        camera2, camera2_x, camera2_y, camera2_z, camera2_angle = camera(p2_x, p2_y, p2_z, p2_dx, p2_dy, camera2, p2_angle, py.K_8, py.K_9, py.K_0)
+        camera2, camera2_x, camera2_y, camera2_z, camera2_angle = camera(p2_x, p2_y, p2_z, p2_dx, p2_dy, camera2, p2_angle, py.K_g, py.K_h, py.K_j)
         if keys[py.K_n]:
             gamestate_2 = 'setup'
     
