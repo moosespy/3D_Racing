@@ -250,7 +250,7 @@ p1_aero_set = 3
 p1_speed_aero = 1
 p1_turn_aero = 0.04
 p1_brakes = 3
-p1_tires = 0.85
+p1_tires = 2
 p1_accel = 0.5
 p1_x = 0.0
 p1_y = 0.0
@@ -267,7 +267,7 @@ p2_aero_set = 8
 p2_speed_aero = 1
 p2_turn_aero = 0.04
 p2_brakes = 3
-p2_tires = 0.85
+p2_tires = 2
 p2_accel = 0.5
 p2_x = 0.0
 p2_y = 0.0
@@ -516,8 +516,8 @@ def move_player(angle, speed, x, y, accel_set, vel_x, vel_y, turn, brakes, tires
             angle += turn * direction
     forward_speed = vel_x * dx + vel_y * dy
     lateral_speed = vel_x * right_x + vel_y * right_y
-    forward_speed *= (0.98+(tires*0.032)) - (accel_set * 0.032)
-    lateral_friction = tires if chunk == 0 else tires*1.15
+    forward_speed *= (0.98+((0.65+tires/10)*0.032)) - (accel_set * 0.032)
+    lateral_friction = (0.65+tires/10) if chunk == 0 else (0.65+tires/10)*1.15
     if keys[down] and forward_speed > 2.0:
         lateral_friction += brakes/10 * 0.15
     lateral_speed *= min(0.99, lateral_friction + damage/1000)
@@ -739,12 +739,13 @@ while run:
         tires_text1 = font.render("Press 'd' to exit tire settings.", True, black)
         tires_text1_1 = med_font.render("Higher numbers: less grippy, higher drifting.", True, black)
         tires_text1_2 = font.render("Tire Settings: 1, 2, 3", True, black)
+        tires_text1_3 = font.render(f"Current setting: {p1_tires}", True, black)    
         if keys[py.K_1]:
-            p1_tires = 0.75
+            p1_tires = 1
         elif keys[py.K_2]:
-            p1_tires = 0.85
+            p1_tires = 2
         elif keys[py.K_3]:
-            p1_tires = 0.95
+            p1_tires = 3
         elif keys[py.K_d]:
             gamestate_1 = 'setup'
     elif gamestate_1 == 'gears':
@@ -823,12 +824,13 @@ while run:
         tires_text2 = font.render("Press 'k' to exit tire settings.", True, black)
         tires_text2_1 = med_font.render("Higher numbers: less grippy, higher drifting.", True, black)
         tires_text2_2 = font.render("Tire Settings: 6, 7, 8", True, black)
+        tires_text2_3 = font.render(f"Current setting: {p2_tires+5 % 10}", True, black)    
         if keys[py.K_6]:
-            p2_tires = 0.75
+            p2_tires = 1
         elif keys[py.K_7]:
-            p2_tires = 0.85
+            p2_tires = 2
         elif keys[py.K_8]:
-            p2_tires = 0.95
+            p2_tires = 3
         elif keys[py.K_d]:
             gamestate_1 = 'setup'
     elif gamestate_2 == 'gears':
@@ -941,6 +943,7 @@ while run:
         p1_screen.blit(tires_text1, (10, 10))
         p1_screen.blit(tires_text1_1, (10, 42))
         p1_screen.blit(tires_text1_2, (10, 70))
+        p1_screen.blit(tires_text1_3, (10, 100))
     elif gamestate_1 == 'gears':
         p1_screen.blit(gears_text1, (10, 10))
         p1_screen.blit(gears_text1_1, (10, 42))
@@ -976,6 +979,7 @@ while run:
         p2_screen.blit(tires_text2, (10, 10))
         p2_screen.blit(tires_text2_1, (10, 42))
         p2_screen.blit(tires_text2_2, (10, 70))
+        p2_screen.blit(tires_text2_3, (10, 100))
     elif gamestate_2 == 'gears':
         p2_screen.blit(gears_text2, (10, 10))
         p2_screen.blit(gears_text2_1, (10, 42))
