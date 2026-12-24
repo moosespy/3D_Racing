@@ -695,19 +695,19 @@ while run:
         aero_text1_1 = med_font.render("Higher numbers: higher drag & downforce.", True, black)
         aero_text1_2 = font.render("Aero Settings: 1, 2, 3, 4, 5", True, black)
         if keys[py.K_1]:
-            p1_turn_aero = 0.01
+            p1_turn_aero = 0.03
             p1_speed_aero = 1.0004
         elif keys[py.K_2]:
-            p1_turn_aero = 0.025
+            p1_turn_aero = 0.035
             p1_speed_aero = 1.0002
         elif keys[py.K_3]:
             p1_turn_aero = 0.04
             p1_speed_aero = 1
         elif keys[py.K_4]:
-            p1_turn_aero = 0.06
+            p1_turn_aero = 0.045
             p1_speed_aero = 0.9998
         elif keys[py.K_5]:
-            p1_turn_aero = 0.08
+            p1_turn_aero = 0.05
             p1_speed_aero = 0.9996
         elif keys[py.K_a]:
             gamestate_1 = 'setup'
@@ -772,19 +772,19 @@ while run:
         aero_text2_1 = med_font.render("Higher numbers: higher drag & downforce.", True, black)
         aero_text2_2 = font.render("Aero Settings: 6, 7, 8, 9, 0", True, black)
         if keys[py.K_6]:
-            p2_turn_aero = 0.01
+            p2_turn_aero = 0.03
             p2_speed_aero = 1.0004
         elif keys[py.K_7]:
-            p2_turn_aero = 0.025
+            p2_turn_aero = 0.035
             p2_speed_aero = 1.0002
         elif keys[py.K_8]:
             p2_turn_aero = 0.04
             p2_speed_aero = 1
         elif keys[py.K_9]:
-            p2_turn_aero = 0.06
+            p2_turn_aero = 0.045
             p2_speed_aero = 0.9998
         elif keys[py.K_0]:
-            p2_turn_aero = 0.08
+            p2_turn_aero = 0.05
             p2_speed_aero = 0.9996
         elif keys[py.K_h]:
             gamestate_2 = 'setup'
