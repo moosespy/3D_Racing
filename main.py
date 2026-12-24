@@ -317,6 +317,7 @@ objects = [
         'job': 'Opp1',
         'checkpoints': 0,
         'speed': 1,
+        'turn': 0.04,
         'etime': 0.0,    #elapsed
         'stime': 0.0,   #start
         'bestlap': 'n',
@@ -866,7 +867,12 @@ while run:
             o['etime'] = py.time.get_ticks() - o['stime']
             dist_x = ((grid_c[o['checkpoints']][0]+0.5)*tile - o['x'])
             dist_y = ((grid_c[o['checkpoints']][1]+0.5)*tile - o['y'])
-            o['angle'] = math.atan2(dist_y, dist_x)
+            des_angle = math.atan2(dist_y, dist_x)
+            diff = (des_angle - o['angle'] + math.pi) % (2 * math.pi) - math.pi
+            if diff > 0:
+                o['angle'] += min(o['turn'], abs(diff))
+            else:
+                o['angle'] -= min(o['turn'], abs(diff))
             dx = math.cos(o['angle']) * o['speed']
             dy = math.sin(o['angle']) * o['speed']
             chunk = grid[int(o['y']//tile)][int(o['x']//tile)]
@@ -877,7 +883,7 @@ while run:
                     if o['bestlap'] == 'n' or o['etime'] < o['bestlap']:
                         o['bestlap'] = o['etime']
                         opp_text = font.render(f"Opp: {o['bestlap']//60000}:{(o['bestlap'] % 60000)/1000}", True, white)
-                    start_time = py.time.get_ticks()
+                    o['stime'] = py.time.get_ticks()
                     o['on_finish'] = True
             else:
                 o['on_finish'] = False
