@@ -251,7 +251,7 @@ p1_speed_aero = 1
 p1_turn_aero = 0.04
 p1_brakes = 3
 p1_tires = 2
-p1_accel = 0.5
+p1_accel = 2
 p1_x = 0.0
 p1_y = 0.0
 p1_z = 0.0
@@ -268,7 +268,7 @@ p2_speed_aero = 1
 p2_turn_aero = 0.04
 p2_brakes = 3
 p2_tires = 2
-p2_accel = 0.5
+p2_accel = 2
 p2_x = 0.0
 p2_y = 0.0
 p2_z = 0.0
@@ -478,7 +478,7 @@ def move_player(angle, speed, x, y, accel_set, vel_x, vel_y, turn, brakes, tires
     right_y = dx
     chunk = grid[int(y//tile)][int(x//tile)]
     forward_speed = vel_x * dx + vel_y * dy
-    accel = 0.25 + (accel_set * 0.25)
+    accel = 0.25 + ((accel_set//2 - 0.5) * 0.25)
     dist_x = ((grid_c[checkpoints[0]][0]+0.5)*tile - x)
     dist_y = ((grid_c[checkpoints[0]][1]+0.5)*tile - y)
     if (abs(dist_x) < 2.5 * tile and abs(dist_y) < 2.5 * tile):
@@ -516,7 +516,7 @@ def move_player(angle, speed, x, y, accel_set, vel_x, vel_y, turn, brakes, tires
             angle += turn * direction
     forward_speed = vel_x * dx + vel_y * dy
     lateral_speed = vel_x * right_x + vel_y * right_y
-    forward_speed *= (0.98+((0.65+tires/10)*0.032)) - (accel_set * 0.032)
+    forward_speed *= (0.98+((0.65+tires/10)*0.032)) - ((accel_set//2 - 0.5) * 0.032)
     lateral_friction = (0.65+tires/10) if chunk == 0 else (0.65+tires/10)*1.15
     if keys[down] and forward_speed > 2.0:
         lateral_friction += brakes/10 * 0.15
@@ -752,12 +752,13 @@ while run:
         gears_text1 = font.render("Press 'f' to exit gear settings.", True, black)
         gears_text1_1 = med_font.render("Higher numbers: Slow accel, high top speed.", True, black)
         gears_text1_2 = font.render("Gear settings: 1, 2, 3", True, black)
+        gears_text1_3 = font.render(f"Current setting: {p1_accel}", True, black)    
         if keys[py.K_1]:
-            p1_accel = 0.0
-        elif keys[py.K_2]:
-            p1_accel = 0.5
-        elif keys[py.K_3]:
             p1_accel = 1.0
+        elif keys[py.K_2]:
+            p1_accel = 2.0
+        elif keys[py.K_3]:
+            p1_accel = 3.0
         elif keys[py.K_f]:
             gamestate_1 = 'setup'
     if gamestate_2 == 'setup':
@@ -837,12 +838,13 @@ while run:
         gears_text2 = font.render("Press 'l' to exit gear settings.", True, black)
         gears_text2_1 = med_font.render("Higher numbers: Slow accel, high top speed.", True, black)
         gears_text2_2 = font.render("Gear settings: 6, 7, 8", True, black)
+        gears_text2_3 = font.render(f"Current setting: {p2_accel+5 % 10}", True, black)    
         if keys[py.K_6]:
-            p2_accel = 0.0
-        elif keys[py.K_7]:
-            p2_accel = 0.5
-        elif keys[py.K_8]:
             p2_accel = 1.0
+        elif keys[py.K_7]:
+            p2_accel = 2.0
+        elif keys[py.K_8]:
+            p2_accel = 3.0
         elif keys[py.K_l]:
             gamestate_2 = 'setup'
     py.draw.rect(p1_screen, ground, (0, height // 2, width // 2, height // 2))
@@ -948,6 +950,7 @@ while run:
         p1_screen.blit(gears_text1, (10, 10))
         p1_screen.blit(gears_text1_1, (10, 42))
         p1_screen.blit(gears_text1_2, (10, 70))
+        p1_screen.blit(gears_text1_3, (10, 100))
     elif gamestate_1 == 'playing':
         time_text1 = font.render(f"Time:{minutes1:2}:{seconds1:2}", True, black)
         p1_screen.blit(time_text1, (10, 10))
@@ -984,6 +987,7 @@ while run:
         p2_screen.blit(gears_text2, (10, 10))
         p2_screen.blit(gears_text2_1, (10, 42))
         p2_screen.blit(gears_text2_2, (10, 70))
+        p2_screen.blit(gears_text2_3, (10, 100))
     elif gamestate_2 == 'playing':
         time_text2 = font.render(f"Time:{minutes2:2}:{seconds2:2}", True, black)
         p2_screen.blit(time_text2, (10, 10))
