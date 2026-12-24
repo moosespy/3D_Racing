@@ -246,6 +246,7 @@ grid_cs.append(grid3_c)
 grid = grids[0]
 grid_c = grid_cs[0]
 
+p1_aero_set = 3
 p1_speed_aero = 1
 p1_turn_aero = 0.04
 p1_brakes = 0.3
@@ -262,6 +263,7 @@ p1_damage = 0
 p1_best_lap = 'n'
 p1_on_finish = False
 
+p2_aero_set = 8
 p2_speed_aero = 1
 p2_turn_aero = 0.04
 p2_brakes = 0.3
@@ -694,21 +696,27 @@ while run:
         aero_text1 = font.render("Press 'a' to exit aero settings.", True, black)
         aero_text1_1 = med_font.render("Higher numbers: higher drag & downforce.", True, black)
         aero_text1_2 = font.render("Aero Settings: 1, 2, 3, 4, 5", True, black)
+        aero_text1_3 = font.render(f"Current setting: {p1_aero_set}", True, black)
         if keys[py.K_1]:
             p1_turn_aero = 0.03
             p1_speed_aero = 1.0004
+            p1_aero_set = 1
         elif keys[py.K_2]:
             p1_turn_aero = 0.035
             p1_speed_aero = 1.0002
+            p1_aero_set = 2
         elif keys[py.K_3]:
             p1_turn_aero = 0.04
             p1_speed_aero = 1
+            p1_aero_set = 3
         elif keys[py.K_4]:
             p1_turn_aero = 0.045
             p1_speed_aero = 0.9998
+            p1_aero_set = 4
         elif keys[py.K_5]:
             p1_turn_aero = 0.05
             p1_speed_aero = 0.9996
+            p1_aero_set = 5
         elif keys[py.K_a]:
             gamestate_1 = 'setup'
     elif gamestate_1 == 'brakes':
@@ -771,21 +779,27 @@ while run:
         aero_text2 = font.render("Press 'h' to exit aero settings.", True, black)
         aero_text2_1 = med_font.render("Higher numbers: higher drag & downforce.", True, black)
         aero_text2_2 = font.render("Aero Settings: 6, 7, 8, 9, 0", True, black)
+        aero_text2_3 = font.render(f"Current setting: {p2_aero_set}", True, black)
         if keys[py.K_6]:
             p2_turn_aero = 0.03
             p2_speed_aero = 1.0004
+            p2_aero_set = 6
         elif keys[py.K_7]:
             p2_turn_aero = 0.035
             p2_speed_aero = 1.0002
+            p2_aero_set = 7
         elif keys[py.K_8]:
             p2_turn_aero = 0.04
             p2_speed_aero = 1
+            p2_aero_set = 8
         elif keys[py.K_9]:
             p2_turn_aero = 0.045
             p2_speed_aero = 0.9998
+            p2_aero_set = 9
         elif keys[py.K_0]:
             p2_turn_aero = 0.05
             p2_speed_aero = 0.9996
+            p2_aero_set = 0
         elif keys[py.K_h]:
             gamestate_2 = 'setup'
     elif gamestate_2 == 'brakes':
@@ -916,6 +930,7 @@ while run:
         p1_screen.blit(aero_text1, (10, 10))
         p1_screen.blit(aero_text1_1, (10, 42))
         p1_screen.blit(aero_text1_2, (10, 70))
+        p1_screen.blit(aero_text1_3, (10, 100))
     elif gamestate_1 == 'brakes':
         p1_screen.blit(brakes_text1, (10, 10))
         p1_screen.blit(brakes_text1_1, (10, 42))
@@ -949,6 +964,7 @@ while run:
         p2_screen.blit(aero_text2, (10, 10))
         p2_screen.blit(aero_text2_1, (10, 42))
         p2_screen.blit(aero_text2_2, (10, 70))
+        p2_screen.blit(aero_text2_3, (10, 100))
     elif gamestate_2 == 'brakes':
         p2_screen.blit(brakes_text2, (10, 10))
         p2_screen.blit(brakes_text2_1, (10, 42))
