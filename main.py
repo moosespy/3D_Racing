@@ -7,8 +7,8 @@ py.init()
 width = 1250
 height = 500
 screen = py.display.set_mode((width, height))
-p1_screen = py.Surface((500, height))
-p2_screen = py.Surface((500, height))
+p1_screen = py.Surface((500, height)).convert()
+p2_screen = py.Surface((500, height)).convert()
 
 fov = math.pi / 3
 num_rays = 120
@@ -150,15 +150,15 @@ grid2 = [
     [ 2, 1, 2, 1, 2, 1, 3, 3, 3, 1, 2, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 2, 1, 2, 1 ],
     [ 1, 2, 1, 2, 3, 3, 3, 3, 3, 3, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 1, 2 ],
     [ 2, 1, 2, 1, 3, 3, 3, 3, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 2, 1 ],
-    [ 1, 2, 1, 3, 3, 3, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,'a',0, 0, 0, 0, 3, 3, 3, 1, 2 ],
-    [ 2, 1, 2, 3, 3, 3, 0, 0,'l',0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 1 ],
+    [ 1, 2, 1, 3, 3, 3, 0, 0, 0,'l',4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,'a',0, 0, 0, 0, 3, 3, 3, 1, 2 ],
+    [ 2, 1, 2, 3, 3, 3, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 1 ],
     [ 1, 2, 1, 3, 3, 0, 0, 0, 0, 0, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 3, 3, 3, 2 ],
     [ 2, 1, 2, 3, 3, 0, 0, 0, 0, 1, 2, 1, 2, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 3, 3, 1 ],
-    [ 1, 2, 1, 3, 3, 0, 0, 0,'k',0, 3, 3, 3, 3, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 3, 0, 0, 0, 0, 3, 3, 2 ],
+    [ 1, 2, 1, 3, 3, 0, 0,'k',0 ,0, 3, 3, 3, 3, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 3, 0, 0, 0, 0, 3, 3, 2 ],
     [ 2, 1, 2, 1, 3, 0, 0, 0, 0, 0, 0, 3, 3, 3, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3, 0,'b',0, 0, 3, 3, 1 ],
     [ 1, 2, 1, 2, 1, 2, 0, 0, 0, 0, 0, 0, 3, 3, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 3, 3, 2 ],
     [ 2, 1, 2, 1, 2, 1, 2, 0, 0, 0, 0, 0, 3, 3, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 3, 3, 1 ],
-    [ 1, 2, 1, 2, 1, 2, 1, 2, 3, 0,'j',0, 3, 3, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 2 ],
+    [ 1, 2, 1, 2, 1, 2, 1, 2, 3,'j',0, 0, 3, 3, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 2 ],
     [ 2, 1, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 3, 3, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 1 ],
     [ 1, 2, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 3, 3, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 1, 2 ],
     [ 2, 1, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 2, 1, 2, 1 ],
@@ -166,7 +166,7 @@ grid2 = [
     [ 2, 3, 3, 3, 0, 0, 0, 0, 3, 3, 3, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 1, 3, 3, 0, 0, 0, 0, 0, 3, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1 ],
     [ 1, 3, 3, 3, 0, 0, 0, 3, 3, 3, 1, 2, 3, 3, 3, 3, 0, 0, 0, 0, 3, 3, 3, 3, 3, 2, 3, 3, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 1, 2, 1, 2, 1, 2 ],
     [ 2, 3, 3, 0, 0, 0, 0, 3, 3, 1, 2, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 1, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 2, 1, 2, 1 ],
-    [ 1, 3, 3, 0,'i',0, 0, 3, 1, 2, 3, 3, 3, 0, 0, 0, 0, 0, 0,'g',0, 0, 0, 3, 3, 2, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 2, 1, 2 ],
+    [ 1, 3, 3, 0, 0,'i',0, 3, 1, 2, 3, 3, 3, 0, 0, 0, 0, 0, 0,'g',0, 0, 0, 3, 3, 2, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 2, 1, 2 ],
     [ 2, 3, 3, 0, 0, 0, 3, 3, 2, 1, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 1, 2, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 1, 2, 1 ],
     [ 1, 3, 3, 0, 0, 0, 3, 3, 1, 2, 3, 0, 0, 0, 0, 0, 0, 3, 3, 0, 0, 0, 0, 3, 3, 2, 1, 2, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 1, 2 ],
     [ 2, 3, 3, 0, 0, 0, 0, 3, 2, 1, 3, 0, 0, 0, 0, 0, 3, 1, 3, 3, 0, 0, 0, 3, 3, 3, 2, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 3, 3, 3, 2, 1 ],
@@ -486,9 +486,7 @@ def move_player(angle, speed, x, y, accel_set, vel_x, vel_y, turn, brakes, tires
         print(checkpoints.count(0))
     if chunk == 4:
         if not on_finish and len(grid_c) - 1 in checkpoints and checkpoints.count(0) == 2:
-            if best_lap == 'n':
-                best_lap = time
-            elif time < best_lap:
+            if best_lap == 'n' or time < best_lap:
                 best_lap = time
             checkpoints = [0]
             start_time = py.time.get_ticks()
@@ -581,6 +579,13 @@ def camera(p_x, p_y, p_z, dx, dy, camera, p_angle, cam_1, cam_2, cam_3):
             if camera_cell not in (1, 2) and cell_h <= camera_z:
                 break
     return camera, camera_x, camera_y, camera_z, camera_angle
+
+best_lap1 = font.render("P1: No time set", True, white)
+best_lap2 = font.render("P2: No time set", True, white)
+opp_text = font.render("Opp: No time set", True, white)
+damage_text1_1 = med_font.render("100 damage: undrivable car.", True, black)
+damage_text2_1 = med_font.render("100 damage: undrivable car.", True, black)
+
 
 elapsed_time1 = 0
 elapsed_time2 = 0
@@ -852,6 +857,7 @@ while run:
                 if not o['on_finish']:
                     if o['bestlap'] == 'n' or o['etime'] < o['bestlap']:
                         o['bestlap'] = o['etime']
+                        opp_text = font.render(f"Opp: {o['bestlap']//60000}:{(o['bestlap'] % 60000)/1000}", True, white)
                     start_time = py.time.get_ticks()
                     o['on_finish'] = True
             else:
@@ -927,7 +933,6 @@ while run:
         p1_screen.blit(time_text1, (10, 10))
         if p1_damage < 100:
             damage_text1 = font.render(f"Damage: {round(p1_damage, 2)}", True, black)
-            damage_text1_1 = med_font.render(f"100 damage: undrivable car.", True, black)
         else:
             damage_text1 = font.render("Car too damaged to continue.", True, black)
             damage_text1_1 = med_font.render("Restart the game to try again.", True, black)
@@ -961,7 +966,6 @@ while run:
         p2_screen.blit(time_text2, (10, 10))
         if p2_damage < 100:
             damage_text2 = font.render(f"Damage: {round(p2_damage, 2)}", True, black)
-            damage_text2_1 = med_font.render("100 damage: undrivable car.", True, black)
         else:
             damage_text2 = font.render("Car too damaged to continue.", True, black)
             damage_text2_1 = med_font.render("Restart the game to try again.", True, black)
@@ -975,19 +979,11 @@ while run:
     laps = {'p1': p1_best_lap if p1_best_lap != 'n' else float("inf"), 'p2': p2_best_lap if p2_best_lap != 'n' else float("inf")}
     if p1_best_lap != 'n':
         best_lap1 = font.render(f"P1: {p1_best_lap//60000}:{(p1_best_lap % 60000) / 1000}", True, white)
-    else:
-        best_lap1 = font.render("P1: No time set", True, white)
     if p2_best_lap != 'n':
         best_lap2 = font.render(f"P2: {p2_best_lap//60000}:{(p2_best_lap % 60000) / 1000}", True, white)
-    else:
-        best_lap2 = font.render("P2: No time set", True, white)
     for o in objects:
         if o['job'] == "Opp1":
             laps["opp"] = o['bestlap'] if o['bestlap'] != 'n' else float("inf")
-            if o['bestlap'] == 'n':
-                opp_text = font.render("Opp: No time set", True, white)
-            else:
-                opp_text = font.render(f"Opp: {o['bestlap']//60000}:{(o['bestlap'] % 60000)/1000}", True, white)
     ordered_laps = sorted(laps, key=laps.get)
     screen.blit(best_lap1, (width//2-115, 10 if ordered_laps[0] == "p1" else 40 if ordered_laps[1] == "p1" else 70))
     screen.blit(best_lap2, (width//2-115, 10 if ordered_laps[0] == "p2" else 40 if ordered_laps[1] == "p2" else 70))
