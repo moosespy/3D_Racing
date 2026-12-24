@@ -249,7 +249,7 @@ grid_c = grid_cs[0]
 p1_aero_set = 3
 p1_speed_aero = 1
 p1_turn_aero = 0.04
-p1_brakes = 0.3
+p1_brakes = 3
 p1_tires = 0.85
 p1_accel = 0.5
 p1_x = 0.0
@@ -266,7 +266,7 @@ p1_on_finish = False
 p2_aero_set = 8
 p2_speed_aero = 1
 p2_turn_aero = 0.04
-p2_brakes = 0.3
+p2_brakes = 3
 p2_tires = 0.85
 p2_accel = 0.5
 p2_x = 0.0
@@ -501,8 +501,8 @@ def move_player(angle, speed, x, y, accel_set, vel_x, vel_y, turn, brakes, tires
         vel_y += dy * accel * grip
     elif keys[down]:
         if forward_speed > 0.1:
-            vel_x -= dx * accel * grip * brakes
-            vel_y -= dy * accel * grip * brakes
+            vel_x -= dx * accel * grip * brakes/10
+            vel_y -= dy * accel * grip * brakes/10
         else:
             vel_x -= dx * accel * grip * 0.2
             vel_y -= dy * accel * grip * 0.2
@@ -519,7 +519,7 @@ def move_player(angle, speed, x, y, accel_set, vel_x, vel_y, turn, brakes, tires
     forward_speed *= (0.98+(tires*0.032)) - (accel_set * 0.032)
     lateral_friction = tires if chunk == 0 else tires*1.15
     if keys[down] and forward_speed > 2.0:
-        lateral_friction += brakes * 0.15
+        lateral_friction += brakes/10 * 0.15
     lateral_speed *= min(0.99, lateral_friction + damage/1000)
     vel_x = (dx * forward_speed) + (right_x * lateral_speed)
     vel_y = (dy * forward_speed) + (right_y * lateral_speed)
@@ -587,7 +587,6 @@ best_lap2 = font.render("P2: No time set", True, white)
 opp_text = font.render("Opp: No time set", True, white)
 damage_text1_1 = med_font.render("100 damage: undrivable car.", True, black)
 damage_text2_1 = med_font.render("100 damage: undrivable car.", True, black)
-
 
 elapsed_time1 = 0
 elapsed_time2 = 0
@@ -723,16 +722,17 @@ while run:
         brakes_text1 = font.render("Press 's' to exit brake settings.", True, black)
         brakes_text1_1 = med_font.render("Higher numbers: harder braking, higher oversteer.", True, black)
         brakes_text1_2 = font.render("Brake Settings: 1, 2, 3, 4, 5", True, black)
+        brakes_text1_3 = font.render(f"Current setting: {p1_brakes}", True, black)    
         if keys[py.K_1]:
-            p1_brakes = 0.1
+            p1_brakes = 1
         elif keys[py.K_2]:
-            p1_brakes = 0.2
+            p1_brakes = 2
         elif keys[py.K_3]:
-            p1_brakes = 0.3
+            p1_brakes = 3
         elif keys[py.K_4]:
-            p1_brakes = 0.4
+            p1_brakes = 4
         elif keys[py.K_5]:
-            p1_brakes = 0.5
+            p1_brakes = 5
         elif keys[py.K_s]:
             gamestate_1 = 'setup'
     elif gamestate_1 == 'tires':
@@ -806,16 +806,17 @@ while run:
         brakes_text2 = font.render("Press 'j' to exit brake settings.", True, black)
         brakes_text2_1 = med_font.render("Higher numbers: harder braking, higher oversteer.", True, black)
         brakes_text2_2 = font.render("Brakes Settings: 6, 7, 8, 9, 0", True, black)
+        brakes_text2_3 = font.render(f"Current setting: {p2_brakes+5 % 10}", True, black)    
         if keys[py.K_6]:
-            p2_brakes = 0.1
+            p2_brakes = 1
         elif keys[py.K_7]:
-            p2_brakes = 0.2
+            p2_brakes = 2
         elif keys[py.K_8]:
-            p2_brakes = 0.3
+            p2_brakes = 3
         elif keys[py.K_9]:
-            p2_brakes = 0.4
+            p2_brakes = 4
         elif keys[py.K_0]:
-            p2_brakes = 0.5
+            p2_brakes = 5
         elif keys[py.K_j]:
             gamestate_2 = 'setup'
     elif gamestate_2 == 'tires':
@@ -935,6 +936,7 @@ while run:
         p1_screen.blit(brakes_text1, (10, 10))
         p1_screen.blit(brakes_text1_1, (10, 42))
         p1_screen.blit(brakes_text1_2, (10, 70))
+        p1_screen.blit(brakes_text1_3, (10, 100))
     elif gamestate_1 == 'tires':
         p1_screen.blit(tires_text1, (10, 10))
         p1_screen.blit(tires_text1_1, (10, 42))
@@ -969,6 +971,7 @@ while run:
         p2_screen.blit(brakes_text2, (10, 10))
         p2_screen.blit(brakes_text2_1, (10, 42))
         p2_screen.blit(brakes_text2_2, (10, 70))
+        p2_screen.blit(brakes_text2_3, (10, 100))
     elif gamestate_2 == 'tires':
         p2_screen.blit(tires_text2, (10, 10))
         p2_screen.blit(tires_text2_1, (10, 42))
