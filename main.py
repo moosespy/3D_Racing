@@ -154,19 +154,19 @@ grid2 = [
     [ 2, 1, 2, 1, 2, 1, 3, 3, 3, 1, 2, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 2, 1, 2, 1 ],
     [ 1, 2, 1, 2, 3, 3, 3, 3, 3, 3, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 1, 2 ],
     [ 2, 1, 2, 1, 3, 3, 3, 3, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 2, 1 ],
-    [ 1, 2, 1, 3, 3, 3, 0, 0, 0,'l',4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,'a',0, 0, 0, 0, 0, 3, 3, 3, 1, 2 ],
-    [ 2, 1, 2, 3, 3, 3, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 1 ],
+    [ 1, 2, 1, 3, 3, 3, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,'a',0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 1, 2 ],
+    [ 2, 1, 2, 3, 3, 3, 0, 0,'k',0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 1 ],
     [ 1, 2, 1, 3, 3, 0, 0, 0, 0, 0, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 3, 3, 3, 2 ],
     [ 2, 1, 2, 3, 3, 0, 0, 0, 0, 1, 2, 1, 2, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 3, 3, 1 ],
-    [ 1, 2, 1, 3, 3, 0, 0,'k',0 ,0, 3, 3, 3, 3, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 3, 0, 0, 0, 0, 3, 3, 2 ],
+    [ 1, 2, 1, 3, 3, 0, 0, 0, 0 ,0, 3, 3, 3, 3, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 3, 0, 0, 0, 0, 3, 3, 2 ],
     [ 2, 1, 2, 1, 3, 0, 0, 0, 0, 0, 0, 3, 3, 3, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3,'b',0, 0, 0, 3, 3, 1 ],
     [ 1, 2, 1, 2, 1, 2, 0, 0, 0, 0, 0, 0, 3, 3, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 3, 3, 2 ],
     [ 2, 1, 2, 1, 2, 1, 2, 0, 0, 0, 0, 0, 3, 3, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 3, 3, 1 ],
     [ 1, 2, 1, 2, 1, 2, 1, 2, 3,'j',0, 0, 3, 3, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 2 ],
     [ 2, 1, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 3, 3, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 1 ],
-    [ 1, 2, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 3, 3, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 3, 3, 3, 0, 0, 0, 0,'c',0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 1, 2 ],
+    [ 1, 2, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 3, 3, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 1, 2 ],
     [ 2, 1, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 2, 1, 2, 1 ],
-    [ 1, 2, 3, 3, 0, 0, 0, 0, 0, 0, 0, 3, 1, 2, 1, 3, 3, 3, 3, 3, 3, 3, 1, 2, 1, 2, 3, 3, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 2, 1, 2, 1, 2 ],
+    [ 1, 2, 3, 3, 0, 0, 0, 0, 0, 0, 0, 3, 1, 2, 1, 3, 3, 3, 3, 3, 3, 3, 1, 2, 1, 2, 3, 3, 0, 0, 0,'c',0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 2, 1, 2, 1, 2 ],
     [ 2, 3, 3, 3, 0, 0, 0, 0, 3, 3, 3, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 1, 3, 3, 0, 0, 0, 0, 0, 3, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1 ],
     [ 1, 3, 3, 3, 0, 0, 0, 3, 3, 3, 1, 2, 3, 3, 3, 3, 0, 0, 0, 0, 3, 3, 3, 3, 3, 2, 3, 3, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 1, 2, 1, 2, 1, 2 ],
     [ 2, 3, 3, 0, 0, 0, 0, 3, 3, 1, 2, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 1, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 2, 1, 2, 1 ],
@@ -490,9 +490,6 @@ def move_player(angle, speed, x, y, accel_set, vel_x, vel_y, turn, brakes, tires
     dist_y = ((grid_c[checkpoints[0]][1]+0.5)*tile - y)
     if (abs(dist_x) < 2.5 * tile and abs(dist_y) < 2.5 * tile):
         checkpoints.insert(0, (checkpoints[0] + 1) % len(grid_c))
-        print(checkpoints)
-        print(len(grid_c) - 1)
-        print(checkpoints.count(0))
     if chunk == 4:
         if not on_finish and len(grid_c) - 1 in checkpoints and checkpoints.count(0) == 2:
             if best_lap == 'n' or time < best_lap:
@@ -523,7 +520,7 @@ def move_player(angle, speed, x, y, accel_set, vel_x, vel_y, turn, brakes, tires
             angle += turn * direction
     forward_speed = vel_x * dx + vel_y * dy
     lateral_speed = vel_x * right_x + vel_y * right_y
-    forward_speed *= (0.98+((0.65+tires/10)*0.032)) - ((accel_set//2 - 0.5) * 0.032)
+    forward_speed *= min(0.99, (0.98+((0.65+tires/10)*0.032)) - ((accel_set//2 - 0.5) * 0.032))
     lateral_friction = (0.65+tires/10) if chunk == 0 else (0.65+tires/10)*1.15
     if keys[down] and forward_speed > 2.0:
         lateral_friction += brakes/10 * 0.15
@@ -594,6 +591,8 @@ best_lap2 = font.render("P2: No time set", True, white)
 opp_text = font.render("Opp: No time set", True, white)
 damage_text1_1 = med_font.render("100 damage: undrivable car.", True, black)
 damage_text2_1 = med_font.render("100 damage: undrivable car.", True, black)
+controls_text1 = med_font.render("Move: wasd | Setup: c | Camera: t, y, u", True, black)
+controls_text2 = med_font.render("Move: arrows | Setup: n | Camera: g, h, j", True, black)
 
 elapsed_time1 = 0
 elapsed_time2 = 0
@@ -684,7 +683,6 @@ while run:
         elapsed_time1 = py.time.get_ticks() - start_time1
         minutes1 = elapsed_time1 // 60000
         seconds1 = (elapsed_time1 % 60000) / 1000
-        controls_text1 = med_font.render("Move: wasd | Setup: c | Camera: 1, 2, 3", True, black)
         p1_x, p1_y, p1_angle, p1_vel_x, p1_vel_y, p1_damage, start_time1, p1_best_lap, p1_on_finish, p1_dx, p1_dy, p1_checkpoints = move_player(p1_angle, p1_speed, p1_x, p1_y, p1_accel, p1_vel_x, p1_vel_y, p1_turn, p1_brakes, p1_tires, p1_damage, start_time1, elapsed_time1, p1_best_lap, p1_on_finish, py.K_w, py.K_s, py.K_d, py.K_a, p1_checkpoints)
         camera1, camera1_x, camera1_y, camera1_z, camera1_angle = camera(p1_x, p1_y, p1_z, p1_dx, p1_dy, camera1, p1_angle, py.K_t, py.K_y, py.K_u)
         if keys[py.K_c]:
@@ -693,7 +691,6 @@ while run:
         elapsed_time2 = py.time.get_ticks() - start_time2
         minutes2 = elapsed_time2 // 60000
         seconds2 = (elapsed_time2 % 60000) / 1000
-        controls_text2 = med_font.render("Move: arrows | Setup: n | Camera: 8, 9, 0", True, black)
         p2_x, p2_y, p2_angle, p2_vel_x, p2_vel_y, p2_damage, start_time2, p2_best_lap, p2_on_finish, p2_dx, p2_dy, p2_checkpoints = move_player(p2_angle, p2_speed, p2_x, p2_y, p2_accel, p2_vel_x, p2_vel_y, p2_turn, p2_brakes, p2_tires, p2_damage, start_time2, elapsed_time2, p2_best_lap, p2_on_finish, py.K_UP, py.K_DOWN, py.K_RIGHT, py.K_LEFT, p2_checkpoints)
         camera2, camera2_x, camera2_y, camera2_z, camera2_angle = camera(p2_x, p2_y, p2_z, p2_dx, p2_dy, camera2, p2_angle, py.K_g, py.K_h, py.K_j)
         if keys[py.K_n]:
@@ -715,7 +712,6 @@ while run:
             gamestate_1 = 'gears'
         elif keys[py.K_v]:
             gamestate_1 = 'playing'
-        print(sess)
     if gamestate_1 == 'aero':
         aero_text1 = font.render("Press 'a' to exit aero settings.", True, black)
         aero_text1_1 = med_font.render("Higher numbers: higher drag & downforce.", True, black)
@@ -889,14 +885,22 @@ while run:
             o['z'] = p2_z
         elif o['job'] == 'Opp1':
             o['etime'] = py.time.get_ticks() - o['stime']
-            dist_x = ((grid_c[o['checkpoints']][0]+0.5)*tile - o['x'])
-            dist_y = ((grid_c[o['checkpoints']][1]+0.5)*tile - o['y'])
+            cp_x = (grid_c[o['checkpoints']][0] + 0.5) * tile
+            cp_y = (grid_c[o['checkpoints']][1] + 0.5) * tile
+            dist_x = (cp_x - o['x'])
+            dist_y = (cp_y - o['y'])
             des_angle = math.atan2(dist_y, dist_x)
             diff = (des_angle - o['angle'] + math.pi) % (2 * math.pi) - math.pi
             if diff > 0:
                 o['angle'] += min(o['turn'], abs(diff))
             else:
                 o['angle'] -= min(o['turn'], abs(diff))
+            
+            next_cp = (o['checkpoints'] + 1) % len(grid_c)
+            next_cp_x = ((grid_c[next_cp][0] + 0.5) * tile)
+            next_cp_y = ((grid_c[next_cp][1] + 0.5) * tile)
+            next_angle = math.atan2(next_cp_y - cp_y, next_cp_x - cp_x)
+            upcoming_turn = abs((next_angle - des_angle + math.pi) % (2 * math.pi) - math.pi)
             dx = math.cos(o['angle']) * o['speed']
             dy = math.sin(o['angle']) * o['speed']
             chunk = grid[int(o['y']//tile)][int(o['x']//tile)]
@@ -911,17 +915,18 @@ while run:
                     o['on_finish'] = True
             else:
                 o['on_finish'] = False
-            forward_speed = math.hypot(dx, dy)
-            if (abs(dist_x) > 2.5 * tile or abs(dist_y) > 2.5 * tile):
+            forward_speed = math.hypot(o['vel_x'], o['vel_y'])
+            if forward_speed > 2.0 and (abs(diff) > math.radians(25) or (upcoming_turn > math.radians(40) and math.hypot(dist_x, dist_y) < 4.5 * tile)):
+                brake_force = min(forward_speed, (1.5 * accel) * o['brakes'] * grip)
+                o['vel_x'] -= (o['vel_x'] / forward_speed) * brake_force
+                o['vel_y'] -= (o['vel_y'] / forward_speed) * brake_force
+            else:
                 o['vel_x'] += dx * accel * grip
                 o['vel_y'] += dy * accel * grip
-            else:
-                if forward_speed > 2.0:
-                    o['vel_x'] -= (dx * accel) * o['brakes'] * grip
-                    o['vel_y'] -= (dy * accel) * o['brakes'] * grip
+    
             forward_speed = o['vel_x'] * dx + o['vel_y'] * dy
             lateral_speed = o['vel_x'] * -1 * dy + o['vel_y'] * dx
-            forward_speed *= 0.98 + (o['tires'] * 0.032) - o['accel'] * 0.032
+            forward_speed *= min(0.99, 0.98 + (o['tires'] - o['accel']) * 0.032)
             lateral_speed *= 0.85
             o['vel_x'] = (dx * forward_speed) + (-dy * lateral_speed)
             o['vel_y'] = (dy * forward_speed) + (dx * lateral_speed)
@@ -946,7 +951,7 @@ while run:
                 o['y'] += o['vel_y']
             else:
                 o['vel_y'] = 0
-            if abs(o['x'] - (grid_c[o['checkpoints']][0]+0.5) * tile) < 1.5 * tile and abs(o['y'] - (grid_c[o['checkpoints']][1]+0.5) * tile) < 1.5 * tile:
+            if abs(o['x'] - cp_x) < 1.5 * tile and abs(o['y'] - cp_y) < 1.5 * tile:
                 o['checkpoints'] = (o['checkpoints'] + 1) % len(grid_c)
     if gamestate_1 != 'menu' and gamestate_1 != 'session':
         wall_distances_1 = raycast(p1_screen, camera1_angle, camera1_x, camera1_y)
