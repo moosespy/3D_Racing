@@ -10,14 +10,15 @@ py.init()
 
 width = 1250
 height = 500
+p_screen_width = 500
 screen = py.display.set_mode((width, height))
-p1_screen = py.Surface((500, height)).convert()
-p2_screen = py.Surface((500, height)).convert()
+p1_screen = py.Surface((p_screen_width, height)).convert()
+p2_screen = py.Surface((p_screen_width, height)).convert()
 
 fov = math.radians(60)
 num_rays = 120
 delta_angle = fov/num_rays
-scale = (width//2) // num_rays
+scale = (p_screen_width) / num_rays
 tile = 64
 vsmem = 15
 
@@ -575,7 +576,6 @@ def raycast(screen, p_angle, p_x, p_y):
                 side_color = True
             else:
                 side_color = False
-            wall_distance = depth * cos_diff
             cdepth = depth * cos_diff
             color_adjust = 3
             proj_height = (tile * height) / (cdepth + 0.0001)
@@ -607,6 +607,7 @@ def raycast(screen, p_angle, p_x, p_y):
             else: 
                 surface_y = floor_y
             if cell == 1:
+                wall_distance = cdepth
                 color = (
                     int(max(wall[0] - (cdepth/color_adjust), 0)), 
                     int(max(wall[1] - (cdepth/color_adjust), 0)), 
@@ -621,6 +622,7 @@ def raycast(screen, p_angle, p_x, p_y):
                 draw_queue.append((color, rect))
                 break
             elif cell == 2:
+                wall_distance = cdepth
                 color = (
                     int(max(glass[0] - (cdepth/color_adjust), 0)), 
                     int(max(glass[1] - (cdepth/color_adjust), 0)), 
@@ -660,6 +662,7 @@ def render_objects(screen, p_x, p_y, p_z, p_angle, px2, py2, color, objects, cam
             continue
 
         screen_x = (0.5 + math.tan(angle_diff) / (2*math.tan(fov/2))) * screen.get_width()
+        screen_x = ((angle_diff + (fov / 2)) / fov) * screen.get_width()
         perp_dist = dist * math.cos(angle_diff)
         proj_height = proj_coeff / (perp_dist + 0.0001)
         z_offset = proj_height * (p_z - o['z'])
