@@ -356,7 +356,7 @@ objects = [
         'turn': 0.04,
         
         'min_b_speed': 2.0,
-        'cp_angle': 25,
+        'cp_angle': 35,
         'n_cp_angle': 40,
         'cp_b_dist': 4.5,
 
@@ -366,6 +366,35 @@ objects = [
         'checkpoints': 0,
         'on_finish': False,
         'opp_text': font.render("Opp2: No time set", True, white),
+        'sprites': [opp_f, opp_fr, opp_r, opp_br, opp_b, opp_bl, opp_l, opp_fl]
+    },
+    {
+        'job': 'Opp3',
+
+        'x': p1_x,
+        'y': p2_y,
+        'z': p1_z,
+        'vel_x': 0,
+        'vel_y': 0,
+        'angle': p2_angle,
+
+        'accel': 0.5,
+        'brakes': 0.25,
+        'tires': 0.85,
+        'speed': 1,
+        'turn': 0.04,
+        
+        'min_b_speed': 2.0,
+        'cp_angle': 45,
+        'n_cp_angle': 40,
+        'cp_b_dist': 4.5,
+
+        'etime': 0.0,    #elapsed
+        'stime': 0.0,   #start
+        'bestlap': 'n',
+        'checkpoints': 0,
+        'on_finish': False,
+        'opp_text': font.render("Opp3: No time set", True, white),
         'sprites': [opp_f, opp_fr, opp_r, opp_br, opp_b, opp_bl, opp_l, opp_fl]
     },
 ]
@@ -682,7 +711,7 @@ while run:
             p1_angle = 180.0 * math.pi/180
             p2_angle = p1_angle
             for o in objects:
-                if o['job'] in ('Opp1', 'Opp2'):
+                if 'Opp' in o['job']:
                     o['x'], o['y'] = 9.5 * tile, 20.5 * tile
                     o['angle'] = p1_angle
         elif keys[py.K_5]:
@@ -695,7 +724,7 @@ while run:
             p1_angle = 0.0 * math.pi/180
             p2_angle = 0.0 * math.pi/180
             for o in objects:
-                if o['job'] in ('Opp1', 'Opp2'):
+                if 'Opp' in o['job']:
                     o['x'], o['y'] = 13.5 * tile, 4.5 * tile
                     o['angle'] = p1_angle
         elif keys[py.K_6]:
@@ -708,13 +737,13 @@ while run:
             p1_angle = 180.0 * math.pi/180
             p2_angle = 180.0 * math.pi/180
             for o in objects:
-                if o['job'] in ('Opp1', 'Opp2'):
+                if 'Opp' in o['job']:
                     o['x'], o['y'] = 49.5 * tile, 27.5 * tile
                     o['angle'] = p1_angle
         start_time1 = py.time.get_ticks()
         start_time2 = py.time.get_ticks()
         for o in objects:
-            if o['job'] in ('Opp1', 'Opp2'):
+            if 'Opp' in o['job']:
                 o['stime'] = py.time.get_ticks()
     if gamestate_1 == 'playing' and p1_damage < 100:
         elapsed_time1 = py.time.get_ticks() - start_time1
@@ -920,7 +949,7 @@ while run:
             o['x'] = p2_x
             o['y'] = p2_y
             o['z'] = p2_z
-        elif o['job'] in ('Opp1', 'Opp2'):
+        elif 'Opp' in o['job']:
             o['etime'] = py.time.get_ticks() - o['stime']
             cp_x = (grid_c[o['checkpoints']][0] + 0.5) * tile
             cp_y = (grid_c[o['checkpoints']][1] + 0.5) * tile
@@ -1090,17 +1119,15 @@ while run:
     if p2_best_lap != 'n':
         best_lap2 = font.render(f"P2: {p2_best_lap//60000}:{(p2_best_lap % 60000) / 1000}", True, white)
     for o in objects:
-        if o['job'] == 'Opp1':
-            laps["opp1"] = o['bestlap'] if o['bestlap'] != 'n' else float("inf")
-        elif o['job'] == 'Opp2':
-            laps["opp2"] = o['bestlap'] if o['bestlap'] != 'n' else float("inf")
+        if 'Opp' in o['job']:
+            laps[o['job']] = o['bestlap'] if o['bestlap'] != 'n' else float("inf")
     ordered_laps = sorted(laps, key=laps.get)
     lap_surfaces = {
         'p1': best_lap1,
         'p2': best_lap2,
-        'opp1': objects[2]['opp_text'],
-        'opp2': objects[3]['opp_text'],
     }
+    for i, obj in enumerate(objects[2:], start=1):
+        lap_surfaces[f'Opp{i}'] = obj['opp_text']
     for index, car in enumerate(ordered_laps):
         y_pos = 10 + (index * 30)
         screen.blit(lap_surfaces[car], (width//2-115, y_pos))
