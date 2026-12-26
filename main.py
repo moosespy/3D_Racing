@@ -14,7 +14,7 @@ screen = py.display.set_mode((width, height))
 p1_screen = py.Surface((500, height)).convert()
 p2_screen = py.Surface((500, height)).convert()
 
-fov = math.pi / 3
+fov = math.radians(60)
 num_rays = 120
 delta_angle = fov/num_rays
 scale = (width//2) // num_rays
@@ -384,8 +384,8 @@ objects = [
         'speed': 1,
         'turn': 0.04,
         
-        'min_b_speed': 2.0,
-        'cp_angle': 45,
+        'min_b_speed': 3.0,
+        'cp_angle': 35,
         'n_cp_angle': 40,
         'cp_b_dist': 4.5,
 
