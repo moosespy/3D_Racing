@@ -530,7 +530,7 @@ objects = [
         'speed': 1,
         'turn': 0.04,
         
-        'min_b_speed': 4.0,
+        'min_b_speed': 1.0,
         'cp_angle': 60,
         'n_cp_angle': 30,
         'cp_b_dist': 4.0,
@@ -854,10 +854,11 @@ while run:
             grid_c = grid_cs[0]
             gamestate_1 = 'playing'
             gamestate_2 = 'playing'
+            start_x, start_y, start_angle = 8.5 * tile, 21.5 * tile, 180.0 * math.pi/180
             p1_x, p1_y = 8.5 * tile, 20.5 * tile
             p2_x, p2_y = 8.5 * tile, 22.5 * tile
-            p1_angle = 180.0 * math.pi/180
-            p2_angle = p1_angle
+            p1_angle = start_angle
+            p2_angle = start_angle
             for o in objects:
                 if 'Opp' in o['job']:
                     o['x'], o['y'] = 9.5 * tile, 20.5 * tile
@@ -867,6 +868,7 @@ while run:
             grid_c = grid_cs[1]
             gamestate_1 = 'playing'
             gamestate_2 = 'playing'
+            start_x, start_y, start_angle = 13.5 * tile, 4.5 * tile, 0.0 * math.pi/180
             p1_x, p1_y = 13.5 * tile, 3.5 * tile
             p2_x, p2_y = 12.5 * tile, 5.5 * tile
             p1_angle = 0.0 * math.pi/180
@@ -880,6 +882,7 @@ while run:
             grid_c = grid_cs[2]
             gamestate_1 = 'playing'
             gamestate_2 = 'playing'
+            start_x, start_y, start_angle = 49.5 * tile, 27.5 * tile, 180.0 * math.pi/180
             p1_x, p1_y = 49.5 * tile, 26.5 * tile
             p2_x, p2_y = 49.5 * tile, 28.5 * tile
             p1_angle = 180.0 * math.pi/180
@@ -1212,7 +1215,15 @@ while run:
             damage_text1 = font.render(f"Damage: {round(p1_damage, 2)}", True, black)
         else:
             damage_text1 = font.render("Car too damaged to continue.", True, black)
-            damage_text1_1 = med_font.render("Restart the game to try again.", True, black)
+            if sess == 'practice':
+                damage_text1_1 = med_font.render("Press '1' to restart with 0 damage.", True, black)
+                if keys[py.K_1]:
+                    p1_damage = 0
+                    p1_x, p1_y, p1_angle = start_x, start_y, start_angle
+                    damage_text1_1 = med_font.render("100 damage: undrivable car.", True, black)
+
+            else:
+                damage_text1_1 = med_font.render("Restart the program to try again.", True, black)
         p1_screen.blit(damage_text1, (10, height - 95))
         p1_screen.blit(damage_text1_1, (10, height - 70))
         p1_screen.blit(controls_text1, (50, height - 40))
@@ -1249,7 +1260,14 @@ while run:
             damage_text2 = font.render(f"Damage: {round(p2_damage, 2)}", True, black)
         else:
             damage_text2 = font.render("Car too damaged to continue.", True, black)
-            damage_text2_1 = med_font.render("Restart the game to try again.", True, black)
+            if sess == 'practice':
+                damage_text2_1 = med_font.render("Press '0' to restart with 0 ddamage.", True, black)
+                if keys[py.K_0]:
+                    p2_damage = 0
+                    p2_x, p2_y, p2_angle = start_x, start_y, start_angle
+                    damage_text2_1 = med_font.render("100 damage: undrivable car.", True, black)
+            else:
+                damage_text2_1 = med_font.render("Restart the program to try again.", True, black)
         p2_screen.blit(damage_text2, (10, height - 95))
         p2_screen.blit(damage_text2_1, (10, height - 70))
         p2_screen.blit(controls_text2, (50, height - 40))
