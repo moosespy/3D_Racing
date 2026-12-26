@@ -397,6 +397,151 @@ objects = [
         'opp_text': font.render("Opp3: No time set", True, white),
         'sprites': [opp_f, opp_fr, opp_r, opp_br, opp_b, opp_bl, opp_l, opp_fl]
     },
+    {
+        'job': 'Opp4',
+
+        'x': p1_x,
+        'y': p2_y,
+        'z': p1_z,
+        'vel_x': 0,
+        'vel_y': 0,
+        'angle': p2_angle,
+
+        'accel': 0.5,
+        'brakes': 0.25,
+        'tires': 0.85,
+        'speed': 1,
+        'turn': 0.04,
+        
+        'min_b_speed': 4.0,
+        'cp_angle': 35,
+        'n_cp_angle': 40,
+        'cp_b_dist': 4.5,
+
+        'etime': 0.0,    #elapsed
+        'stime': 0.0,   #start
+        'bestlap': 'n',
+        'checkpoints': 0,
+        'on_finish': False,
+        'opp_text': font.render("Opp4: No time set", True, white),
+        'sprites': [opp_f, opp_fr, opp_r, opp_br, opp_b, opp_bl, opp_l, opp_fl]
+    },
+    {
+        'job': 'Opp5',
+
+        'x': p1_x,
+        'y': p2_y,
+        'z': p1_z,
+        'vel_x': 0,
+        'vel_y': 0,
+        'angle': p2_angle,
+
+        'accel': 0.5,
+        'brakes': 0.25,
+        'tires': 0.85,
+        'speed': 1,
+        'turn': 0.04,
+        
+        'min_b_speed': 4.0,
+        'cp_angle': 35,
+        'n_cp_angle': 60,
+        'cp_b_dist': 4.5,
+
+        'etime': 0.0,    #elapsed
+        'stime': 0.0,   #start
+        'bestlap': 'n',
+        'checkpoints': 0,
+        'on_finish': False,
+        'opp_text': font.render("Opp5: No time set", True, white),
+        'sprites': [opp_f, opp_fr, opp_r, opp_br, opp_b, opp_bl, opp_l, opp_fl]
+    },
+    {
+        'job': 'Opp6',
+
+        'x': p1_x,
+        'y': p2_y,
+        'z': p1_z,
+        'vel_x': 0,
+        'vel_y': 0,
+        'angle': p2_angle,
+
+        'accel': 0.5,
+        'brakes': 0.25,
+        'tires': 0.85,
+        'speed': 1,
+        'turn': 0.04,
+        
+        'min_b_speed': 2.0,
+        'cp_angle': 35,
+        'n_cp_angle': 60,
+        'cp_b_dist': 4.5,
+
+        'etime': 0.0,    #elapsed
+        'stime': 0.0,   #start
+        'bestlap': 'n',
+        'checkpoints': 0,
+        'on_finish': False,
+        'opp_text': font.render("Opp6: No time set", True, white),
+        'sprites': [opp_f, opp_fr, opp_r, opp_br, opp_b, opp_bl, opp_l, opp_fl]
+    },
+    {
+        'job': 'Opp7',
+
+        'x': p1_x,
+        'y': p2_y,
+        'z': p1_z,
+        'vel_x': 0,
+        'vel_y': 0,
+        'angle': p2_angle,
+
+        'accel': 0.5,
+        'brakes': 0.25,
+        'tires': 0.85,
+        'speed': 1,
+        'turn': 0.04,
+        
+        'min_b_speed': 1.0,
+        'cp_angle': 45,
+        'n_cp_angle': 60,
+        'cp_b_dist': 2.5,
+
+        'etime': 0.0,    #elapsed
+        'stime': 0.0,   #start
+        'bestlap': 'n',
+        'checkpoints': 0,
+        'on_finish': False,
+        'opp_text': font.render("Opp7: No time set", True, white),
+        'sprites': [opp_f, opp_fr, opp_r, opp_br, opp_b, opp_bl, opp_l, opp_fl]
+    },
+    {
+        'job': 'Opp8',
+
+        'x': p1_x,
+        'y': p2_y,
+        'z': p1_z,
+        'vel_x': 0,
+        'vel_y': 0,
+        'angle': p2_angle,
+
+        'accel': 0.5,
+        'brakes': 0.25,
+        'tires': 0.85,
+        'speed': 1,
+        'turn': 0.04,
+        
+        'min_b_speed': 4.0,
+        'cp_angle': 60,
+        'n_cp_angle': 30,
+        'cp_b_dist': 4.0,
+
+        'etime': 0.0,    #elapsed
+        'stime': 0.0,   #start
+        'bestlap': 'n',
+        'checkpoints': 0,
+        'on_finish': False,
+        'opp_text': font.render("Opp8: No time set", True, white),
+        'sprites': [opp_f, opp_fr, opp_r, opp_br, opp_b, opp_bl, opp_l, opp_fl]
+    },
 ]
 floor_types = {
     3:(gravel, gravel, 0.0),
@@ -1019,7 +1164,6 @@ while run:
                 o['vel_y'] = 0
             if abs(o['x'] - cp_x) < 1.5 * tile and abs(o['y'] - cp_y) < 1.5 * tile:
                 o['checkpoints'] = (o['checkpoints'] + 1) % len(grid_c)
-                print(o['checkpoints'])
     if gamestate_1 != 'menu' and gamestate_1 != 'session':
         wall_distances_1 = raycast(p1_screen, camera1_angle, camera1_x, camera1_y)
         wall_distances_2 = raycast(p2_screen, camera2_angle, camera2_x, camera2_y)
