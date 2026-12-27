@@ -808,6 +808,7 @@ damage_text2_1 = med_font.render("100 damage: undrivable car.", True, black)
 controls_text1 = med_font.render("Move: wasd | Setup: c | Camera: t, y, u", True, black)
 controls_text2 = med_font.render("Move: arrows | Setup: n | Camera: g, h, j", True, black)
 
+sess_time = float('inf')
 elapsed_time1 = 0
 elapsed_time2 = 0
 counter = 0
@@ -818,11 +819,12 @@ while run:
         if event.type == py.QUIT:
             run = False
         if event.type == py.KEYDOWN:
-            if event.key == py.K_SPACE:
+            if event.key == py.K_p:
                 if sky == day_sky:
                     sky = night_sky
                 else:
                     sky = day_sky
+            if event.key == py.K_SPACE:
                 if gamestate_1 == 'playing' or gamestate_2 == 'playing':
                     menu_time = py.time.get_ticks()
                     menu_length = 0
@@ -855,7 +857,7 @@ while run:
             gamestate_1 = 'menu'
             gamestate_2 = 'menu'
             sess = 'quali'
-            sess_length = 180000
+            sess_length = 10000
         elif keys[py.K_3]:
             gamestate_1 = 'menu'
             gamestate_2 = 'menu'
@@ -915,7 +917,17 @@ while run:
         settings_text = font.render("Press 'm' to go to the main menu.", True, black)
         menu_length = py.time.get_ticks() - menu_time
         if keys[py.K_m]:
-            gamestate_1, gamestate_2 = 'menu'
+            gamestate_1, gamestate_2 = 'session', 'session'
+            p1_best_lap, p2_best_lap = 'n', 'n'
+            for o in objects:
+                if 'Opp' in o['job']:
+                    o['bestlap'] = 'n'
+                    o['checkpoints'] = 0
+                    o['on_finish'] = False
+                    o['etime'] = 0
+                    o['stime'] = 0
+                    o['vel_x'], o['vel_y'] = 0, 0
+                    o['opp_text'] = font.render(f"{o['job']}: No time set", True, white)
     if gamestate_1 == 'playing' and p1_damage < 100:
         elapsed_time1 = py.time.get_ticks() - start_time1
         minutes1 = elapsed_time1 // 60000
@@ -1121,7 +1133,7 @@ while run:
             o['x'] = p2_x
             o['y'] = p2_y
             o['z'] = p2_z
-        elif 'Opp' in o['job'] and gamestate_1 != 'game_settings':
+        elif 'Opp' in o['job'] and gamestate_1 != 'game_settings' and gamestate_1 != 'menu' and gamestate_1 != 'session':
             o['etime'] = py.time.get_ticks() - o['stime']
             cp_x = (grid_c[o['checkpoints']][0] + 0.5) * tile
             cp_y = (grid_c[o['checkpoints']][1] + 0.5) * tile
@@ -1303,10 +1315,22 @@ while run:
         if sess == 'practice':
             sess_text = font.render("Practice", True, white)
         elif sess == 'quali':
-            sess_time = sess_length - (py.time.get_ticks() - sess_start_time)
             if sess_time <= 0:
                 sess_time = 0
-                gamestate_1, gamestate_2 = 'session'
+                gamestate_1, gamestate_2 = 'session', 'session'
+                p1_best_lap, p2_best_lap = 'n', 'n'
+                for o in objects:
+                    if 'Opp' in o['job']:
+                        o['bestlap'] = 'n'
+                        o['checkpoints'] = 0
+                        o['on_finish'] = False
+                        o['etime'] = 0
+                        o['stime'] = 0
+                        o['vel_x'], o['vel_y'] = 0, 0
+                        o['opp_text'] = font.render(f"{o['job']}: No time set", True, white)
+            else:
+                sess_time = sess_length - (py.time.get_ticks() - sess_start_time)
+
             sess_text = font.render(f"Qualifying:", True, white)
             if gamestate_1 == 'game_settings':
                 sess_text1 = font.render("Game paused", True, white)
