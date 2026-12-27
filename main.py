@@ -4,7 +4,7 @@ import math
 import random
 py.init()
 
-#Menu state: 1, 2, 3 to choose tracks
+#Menu state: 1, 2, 3 to choose session; 4, 5, 6 to choose tracks
 #Playing state: wasd, arrow keys to move; c, n for setup; t, y, u, g, h, j for camera
 #Setup 1/2: q, w, e, r, a, s, d, f, y, u, i, o, h, j, k, l
 
@@ -823,6 +823,18 @@ while run:
                     sky = night_sky
                 else:
                     sky = day_sky
+                if gamestate_1 == 'playing' or gamestate_2 == 'playing':
+                    menu_time = py.time.get_ticks()
+                    menu_length = 0
+                    gamestate_1, gamestate_2 = 'game_settings', 'game_settings'
+                elif gamestate_1 == 'game_settings':
+                    start_time1 += menu_length
+                    start_time2 += menu_length
+                    sess_start_time += menu_length
+                    for o in objects:
+                        if 'Opp' in o['job']:
+                            o['stime'] += menu_length
+                    gamestate_1, gamestate_2 = 'playing', 'playing'
     counter += 1
     keys = py.key.get_pressed()
 
@@ -899,6 +911,11 @@ while run:
         for o in objects:
             if 'Opp' in o['job']:
                 o['stime'] = py.time.get_ticks()
+    elif gamestate_1 == 'game_settings':
+        settings_text = font.render("Press 'm' to go to the main menu.", True, black)
+        menu_length = py.time.get_ticks() - menu_time
+        if keys[py.K_m]:
+            gamestate_1, gamestate_2 = 'menu'
     if gamestate_1 == 'playing' and p1_damage < 100:
         elapsed_time1 = py.time.get_ticks() - start_time1
         minutes1 = elapsed_time1 // 60000
@@ -1092,6 +1109,7 @@ while run:
     py.draw.rect(p2_screen, ground, (0, height // 2, width // 2, height // 2))
     py.draw.rect(p1_screen, sky, (0, 0, width//2, height//2))
     py.draw.rect(p2_screen, sky, (0, 0, width//2, height//2))
+    
     for o in objects:
         if o['job'] == 'P1':
             o['angle'] = p1_angle
@@ -1103,7 +1121,7 @@ while run:
             o['x'] = p2_x
             o['y'] = p2_y
             o['z'] = p2_z
-        elif 'Opp' in o['job']:
+        elif 'Opp' in o['job'] and gamestate_1 != 'game_settings':
             o['etime'] = py.time.get_ticks() - o['stime']
             cp_x = (grid_c[o['checkpoints']][0] + 0.5) * tile
             cp_y = (grid_c[o['checkpoints']][1] + 0.5) * tile
@@ -1173,6 +1191,7 @@ while run:
                 o['vel_y'] = 0
             if abs(o['x'] - cp_x) < 1.5 * tile and abs(o['y'] - cp_y) < 1.5 * tile:
                 o['checkpoints'] = (o['checkpoints'] + 1) % len(grid_c)
+    
     if gamestate_1 != 'menu' and gamestate_1 != 'session':
         wall_distances_1 = raycast(p1_screen, camera1_angle, camera1_x, camera1_y)
         wall_distances_2 = raycast(p2_screen, camera2_angle, camera2_x, camera2_y)
@@ -1185,6 +1204,8 @@ while run:
         p1_screen.blit(ses_text3, (10, 100))
     elif gamestate_1 == 'menu':
         p1_screen.blit(menu_text, (10, 10))
+    elif gamestate_1 == 'game_settings':
+        p1_screen.blit(settings_text, (10, 10))
     elif gamestate_1 == 'setup':
         p1_screen.blit(setup_text1, (10, 10))
         p1_screen.blit(setup_text1_1, (10, 40))
@@ -1282,13 +1303,15 @@ while run:
         if sess == 'practice':
             sess_text = font.render("Practice", True, white)
         elif sess == 'quali':
+            sess_time = sess_length - (py.time.get_ticks() - sess_start_time)
             if sess_time <= 0:
                 sess_time = 0
                 gamestate_1, gamestate_2 = 'session'
-            else:
-                sess_time = sess_length - (py.time.get_ticks() - sess_start_time)
             sess_text = font.render(f"Qualifying:", True, white)
-            sess_text1 = font.render(f"{sess_time//60000}:{int((sess_time % 60000)/1000)}", True, white)
+            if gamestate_1 == 'game_settings':
+                sess_text1 = font.render("Game paused", True, white)
+            else:
+                sess_text1 = font.render(f"{sess_time//60000}:{int((sess_time % 60000)/1000):02d}", True, white)
         elif sess == 'race':
             sess_text = font.render(f"Race", True, white)
     laps = {
