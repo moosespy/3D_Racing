@@ -107,6 +107,41 @@ The total velocity of the car is forward speed and lateral speed combined. When 
 
 There is also rolling resistance, which is also impacted by the tires. Grippier tires will slow down faster naturally when coasting, and smoother tires keep their speed better when coasting. Either way though, the friction of the car will slow the car down, by multiplying the forward speed by a coefficient.
 
+## UPDATE: New Features For Week 10 of Terra
+### Sprite Rendering
+The players are rendered as actual cars now, which looks a lot better overall. Player 1 is orange, and player 2 is blue. The automated opponents (see below) are also shown as green versions of the same cars.
+
+### Camera Angles
+Each player has three camera angles: 1st person, 3rd person behind car (looking forward), 3rd person in front of car (looking backwards). Also, this means raycasting is done from the camera position, not the player position.
+
+### Checkpoints
+There are checkpoints placed around the track, to ensure that the players hit all checkpoints before crossing the finish line, to prevent players not actually going around the whole track and still setting a time. 
+
+### Automated Opponent
+The automated opponents are essentially players coded to go towards the next checkpoint it has not hit yet. They are green in color, and there are 8 of them. Each turns at the same rate as the players, accelerates at the same rate, and also brakes at the same rate. However, they do not take damage, and are always consistent as of now (not necessarily consistently fast).
+
+The movement rules coded into the bot are: 
+1. If angle to next checkpoint is not equal to current angle, turn towards checkpoint
+2. Brake if going at 'x' speed, and either be more than 'y' degrees off from the next checkpoint or be within 'z' blocks from the next checkpoint and the checkpoint after that is more than a 'w' degree turn
+3. If you don't brake, accelerate
+
+The braking rule has different values of 'w', 'x', 'y', and 'z' for each bot - none are exactly the same. Acceptable values for a bot would be w = 40, x = 2, y = 35, z = 4.5
+
+### Leaderboard
+There is a leaderboard tracking the best times between the players and automated opponents, and it automatically updates itself to put the fastest times at the top.
+
+### Current Car Setup Text
+Really just a 'this is the current setting of the part of the car' so you know to reduce or increase, minor fix but really useful!
+
+### Sessions
+There are now sessions - practice, quali, and race. As of now, they don't do anything in particular (except for quali, which has a 3-minute timer until the session is completely ended)
+
+### Pause Feature
+There is a pause feature, pausing all opponent and player movement as well as the stopwatches and timers.
+
+### General Bug Fixes
+From the previous version, not all setup was linked to the right variables - apparently changing tires settings actually adjusted the brakes setting, accidentally. Also, the sprite rendering was rendering differently than raycast, resulting in cars appearing through walls and going through them.
+
 ## Closing Notes
 This was made with pygame, and is my 2nd 3D game, and my 7th pygame game ever. I hope you enjoy playing it!
 
