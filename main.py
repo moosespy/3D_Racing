@@ -843,6 +843,7 @@ while run:
             gamestate_1 = 'menu'
             gamestate_2 = 'menu'
             sess = 'quali'
+            sess_length = 180000
         elif keys[py.K_3]:
             gamestate_1 = 'menu'
             gamestate_2 = 'menu'
@@ -893,6 +894,8 @@ while run:
                     o['angle'] = p1_angle
         start_time1 = py.time.get_ticks()
         start_time2 = py.time.get_ticks()
+        if sess == 'quali':
+            sess_start_time = py.time.get_ticks()
         for o in objects:
             if 'Opp' in o['job']:
                 o['stime'] = py.time.get_ticks()
@@ -1275,6 +1278,19 @@ while run:
     screen.blit(p1_screen, (0, 0))
     screen.blit(p2_screen, (width//2 + 125, 0))
     py.draw.rect(screen, black, (500, 0, 125, height))
+    if gamestate_1 != 'session':
+        if sess == 'practice':
+            sess_text = font.render("Practice", True, white)
+        elif sess == 'quali':
+            if sess_time <= 0:
+                sess_time = 0
+                gamestate_1, gamestate_2 = 'session'
+            else:
+                sess_time = sess_length - (py.time.get_ticks() - sess_start_time)
+            sess_text = font.render(f"Qualifying:", True, white)
+            sess_text1 = font.render(f"{sess_time//60000}:{int((sess_time % 60000)/1000)}", True, white)
+        elif sess == 'race':
+            sess_text = font.render(f"Race", True, white)
     laps = {
         'p1': p1_best_lap if p1_best_lap != 'n' else float("inf"),
         'p2': p2_best_lap if p2_best_lap != 'n' else float("inf"),
@@ -1294,8 +1310,12 @@ while run:
     for i, obj in enumerate(objects[2:], start=1):
         lap_surfaces[f'Opp{i}'] = obj['opp_text']
     for index, car in enumerate(ordered_laps):
-        y_pos = 10 + (index * 30)
+        y_pos = 90 + (index * 30)
         screen.blit(lap_surfaces[car], (width//2-115, y_pos))
+    if gamestate_1 != 'session':
+        screen.blit(sess_text, (width//2 - 115, 10))
+        if sess == 'quali':
+            screen.blit(sess_text1, (width//2 - 115, 40))
 
     dt = min(clock.tick(60) / 1000, 0.05)
     py.display.update()
