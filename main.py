@@ -20,7 +20,8 @@ num_rays = 120
 delta_angle = fov/num_rays
 scale = (p_screen_width) / num_rays
 tile = 64
-vsmem = 15
+vsmem = 24
+raycast_depth = width
 
 clock = py.time.Clock()
 small_font = py.font.SysFont(None, 20)
@@ -564,7 +565,7 @@ def raycast(screen, p_angle, p_x, p_y):
         cos_diff = math.cos(p_angle - angle)
         last_floor_y = height
         last_col, last_row = -1, -1
-        for depth in range(1, round(width), vsmem):
+        for depth in range(1, int(raycast_depth), vsmem):
             target_x = p_x + depth * cos_a
             target_y = p_y + depth * sin_a
             col = int(target_x // tile)
@@ -808,25 +809,12 @@ damage_text2_1 = med_font.render("100 damage: undrivable car.", True, black)
 controls_text1 = med_font.render("Move: wasd | Setup: c | Camera: t, y, u", True, black)
 controls_text2 = med_font.render("Move: arrows | Setup: n | Camera: g, h, j", True, black)
 settings_text = font.render("Press 'm' to go to the main menu.", True, black)
+settings_text1 = font.render("To edit visual quality settings, press 1-7.", True, black)
+settings_text2 = font.render("To edit depth of screen, press 8-0.", True, black)
 ses_text = font.render("Choose session (practice/qualifying/race).", True, black)
 ses_text1 = font.render("Practice: 1", True, black)
 ses_text2 = font.render("Qualifying: 2", True, black)
 ses_text3 = font.render("Race: 3", True, black)
-
-def reset_game():
-    gamestate_1, gamestate_2 = 'session', 'session'
-    p1_best_lap, p2_best_lap = 'n', 'n'
-    best_lap1 = font.render("P1: No time set", True, white)
-    best_lap2 = font.render("P2: No time set", True, white)
-    for o in objects:
-        if 'Opp' in o['job']:
-            o['bestlap'] = 'n'
-            o['checkpoints'] = 0
-            o['on_finish'] = False
-            o['etime'] = 0
-            o['stime'] = 0
-            o['vel_x'], o['vel_y'] = 0, 0
-            o['opp_text'] = font.render(f"{o['job']}: No time set", True, white)
 
 sess_time = float('inf')
 elapsed_time1 = 0
@@ -852,7 +840,8 @@ while run:
                 elif gamestate_1 == 'game_settings':
                     start_time1 += menu_length
                     start_time2 += menu_length
-                    sess_start_time += menu_length
+                    if sess == 'quali':
+                        sess_start_time += menu_length
                     for o in objects:
                         if 'Opp' in o['job']:
                             o['stime'] += menu_length
@@ -931,8 +920,41 @@ while run:
                 o['stime'] = py.time.get_ticks()
     elif gamestate_1 == 'game_settings':
         menu_length = py.time.get_ticks() - menu_time
+        if keys[py.K_1]:
+            vsmem = 4
+        elif keys[py.K_2]:
+            vsmem = 14
+        elif keys[py.K_3]:
+            vsmem = 24
+        elif keys[py.K_4]:
+            vsmem = 34
+        elif keys[py.K_5]:
+            vsmem = 44
+        elif keys[py.K_6]:
+            vsmem = 54
+        elif keys[py.K_7]:
+            vsmem = 64
+        elif keys[py.K_8]:
+            raycast_depth = float(width) / 1.5
+        elif keys[py.K_9]:
+            raycast_depth = float(width)
+        elif keys[py.K_0]:
+            raycast_depth = float(width) * 1.5
+
         if keys[py.K_m]:
-            reset_game()
+            gamestate_1, gamestate_2 = 'session', 'session'
+            p1_best_lap, p2_best_lap = 'n', 'n'
+            best_lap1 = font.render("P1: No time set", True, white)
+            best_lap2 = font.render("P2: No time set", True, white)
+            for o in objects:
+                if 'Opp' in o['job']:
+                    o['bestlap'] = 'n'
+                    o['checkpoints'] = 0
+                    o['on_finish'] = False
+                    o['etime'] = 0
+                    o['stime'] = 0
+                    o['vel_x'], o['vel_y'] = 0, 0
+                    o['opp_text'] = font.render(f"{o['job']}: No time set", True, white)
     if gamestate_1 == 'playing' and p1_damage < 100:
         elapsed_time1 = py.time.get_ticks() - start_time1
         minutes1 = elapsed_time1 // 60000
@@ -1223,6 +1245,8 @@ while run:
         p1_screen.blit(menu_text, (10, 10))
     elif gamestate_1 == 'game_settings':
         p1_screen.blit(settings_text, (10, 10))
+        p1_screen.blit(settings_text1, (10, 40))
+        p1_screen.blit(settings_text2, (10, 70))
     elif gamestate_1 == 'setup':
         p1_screen.blit(setup_text1, (10, 10))
         p1_screen.blit(setup_text1_1, (10, 40))
@@ -1302,7 +1326,7 @@ while run:
         else:
             damage_text2 = font.render("Car too damaged to continue.", True, black)
             if sess == 'practice':
-                damage_text2_1 = med_font.render("Press '0' to restart with 0 ddamage.", True, black)
+                damage_text2_1 = med_font.render("Press '0' to restart with 0 damage.", True, black)
                 if keys[py.K_0]:
                     p2_damage = 0
                     p2_x, p2_y, p2_angle = start_x, start_y, start_angle
@@ -1322,10 +1346,22 @@ while run:
         elif sess == 'quali':
             if sess_time <= 0:
                 sess_time = 0
-                reset_game()
+                gamestate_1, gamestate_2 = 'session', 'session'
+                p1_best_lap, p2_best_lap = 'n', 'n'
+                best_lap1 = font.render("P1: No time set", True, white)
+                best_lap2 = font.render("P2: No time set", True, white)
+                for o in objects:
+                    if 'Opp' in o['job']:
+                        o['bestlap'] = 'n'
+                        o['checkpoints'] = 0
+                        o['on_finish'] = False
+                        o['etime'] = 0
+                        o['stime'] = 0
+                        o['vel_x'], o['vel_y'] = 0, 0
+                        o['opp_text'] = font.render(f"{o['job']}: No time set", True, white)
             else:
                 sess_time = sess_length - (py.time.get_ticks() - sess_start_time)
-                
+
             sess_text = font.render(f"Qualifying:", True, white)
             if gamestate_1 == 'game_settings':
                 sess_text1 = font.render("Game paused", True, white)
