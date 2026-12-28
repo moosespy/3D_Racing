@@ -8,7 +8,7 @@ py.init()
 #Playing state: wasd, arrow keys to move; c, n for setup; t, y, u, g, h, j for camera
 #Setup 1/2: q, w, e, r, a, s, d, f, y, u, i, o, h, j, k, l
 
-width = 1250
+width = 1300
 height = 500
 p_screen_width = 500
 screen = py.display.set_mode((width, height))
@@ -333,6 +333,7 @@ objects = [
         'n_cp_angle': 40,
         'cp_b_dist': 4.5,
 
+        'damage': 0.0,
         'etime': 0.0,    #elapsed
         'stime': 0.0,   #start
         'bestlap': 'n',
@@ -362,6 +363,7 @@ objects = [
         'n_cp_angle': 40,
         'cp_b_dist': 4.5,
 
+        'damage': 0.0,
         'etime': 0.0,    #elapsed
         'stime': 0.0,   #start
         'bestlap': 'n',
@@ -391,6 +393,7 @@ objects = [
         'n_cp_angle': 40,
         'cp_b_dist': 4.5,
 
+        'damage': 0.0,
         'etime': 0.0,    #elapsed
         'stime': 0.0,   #start
         'bestlap': 'n',
@@ -420,6 +423,7 @@ objects = [
         'n_cp_angle': 40,
         'cp_b_dist': 4.5,
 
+        'damage': 0.0,
         'etime': 0.0,    #elapsed
         'stime': 0.0,   #start
         'bestlap': 'n',
@@ -449,6 +453,7 @@ objects = [
         'n_cp_angle': 60,
         'cp_b_dist': 4.5,
 
+        'damage': 0.0,
         'etime': 0.0,    #elapsed
         'stime': 0.0,   #start
         'bestlap': 'n',
@@ -478,6 +483,7 @@ objects = [
         'n_cp_angle': 60,
         'cp_b_dist': 4.5,
 
+        'damage': 0.0,
         'etime': 0.0,    #elapsed
         'stime': 0.0,   #start
         'bestlap': 'n',
@@ -507,6 +513,7 @@ objects = [
         'n_cp_angle': 60,
         'cp_b_dist': 2.5,
 
+        'damage': 0.0,
         'etime': 0.0,    #elapsed
         'stime': 0.0,   #start
         'bestlap': 'n',
@@ -536,6 +543,7 @@ objects = [
         'n_cp_angle': 30,
         'cp_b_dist': 4.0,
 
+        'damage': 0.0,
         'etime': 0.0,    #elapsed
         'stime': 0.0,   #start
         'bestlap': 'n',
@@ -951,6 +959,7 @@ while run:
                     o['bestlap'] = 'n'
                     o['checkpoints'] = 0
                     o['on_finish'] = False
+                    o['damage'] = 0
                     o['etime'] = 0
                     o['stime'] = 0
                     o['vel_x'], o['vel_y'] = 0, 0
@@ -1160,7 +1169,7 @@ while run:
             o['x'] = p2_x
             o['y'] = p2_y
             o['z'] = p2_z
-        elif 'Opp' in o['job'] and gamestate_1 != 'game_settings' and gamestate_1 != 'menu' and gamestate_1 != 'session':
+        elif 'Opp' in o['job'] and gamestate_1 != 'game_settings' and gamestate_1 != 'menu' and gamestate_1 != 'session' and o['damage'] < 100:
             o['etime'] = py.time.get_ticks() - o['stime']
             cp_x = (grid_c[o['checkpoints']][0] + 0.5) * tile
             cp_y = (grid_c[o['checkpoints']][1] + 0.5) * tile
@@ -1192,19 +1201,20 @@ while run:
                     o['on_finish'] = True
             else:
                 o['on_finish'] = False
-            forward_speed = math.hypot(o['vel_x'], o['vel_y'])
-            if forward_speed > o['min_b_speed'] and (abs(diff) > math.radians(o['cp_angle']) or (upcoming_turn > math.radians(o['n_cp_angle']) and math.hypot(dist_x, dist_y) < o['cp_b_dist'] * tile)):
-                brake_force = min(forward_speed, (1.5 * accel) * o['brakes'] * grip)
-                o['vel_x'] -= (o['vel_x'] / forward_speed) * brake_force
-                o['vel_y'] -= (o['vel_y'] / forward_speed) * brake_force
+            current_speed = math.hypot(o['vel_x'], o['vel_y'])
+            if current_speed > o['min_b_speed'] and (abs(diff) > math.radians(o['cp_angle']) or (upcoming_turn > math.radians(o['n_cp_angle']) and math.hypot(dist_x, dist_y) < o['cp_b_dist'] * tile)):
+                brake_force = min(current_speed, (1.5 * accel) * o['brakes'] * grip)
+                o['vel_x'] -= (o['vel_x'] / current_speed) * brake_force
+                o['vel_y'] -= (o['vel_y'] / current_speed) * brake_force
             else:
                 o['vel_x'] += dx * accel * grip
                 o['vel_y'] += dy * accel * grip
     
             forward_speed = o['vel_x'] * dx + o['vel_y'] * dy
             lateral_speed = o['vel_x'] * -1 * dy + o['vel_y'] * dx
+            lateral_friction = (0.65+o['tires']/10) if chunk == 0 else (0.65+o['tires']/10)*1.15
             forward_speed *= min(0.99, 0.98 + (o['tires'] - o['accel']) * 0.032)
-            lateral_speed *= 0.85
+            lateral_speed *= min(0.99, lateral_friction + o['damage']/1000)
             o['vel_x'] = (dx * forward_speed) + (-dy * lateral_speed)
             o['vel_y'] = (dy * forward_speed) + (dx * lateral_speed)
 
@@ -1223,11 +1233,13 @@ while run:
             if next_chunk_x not in (1, 2):
                 o['x'] += o['vel_x']
             else:
-                o['vel_x'] = 0
+                o['vel_x'] *= -0.4
+                o['damage'] += current_speed
             if next_chunk_y not in (1, 2):
                 o['y'] += o['vel_y']
             else:
-                o['vel_y'] = 0
+                o['vel_y'] *= -0.4
+                o['damage'] += current_speed                
             if abs(o['x'] - cp_x) < 1.5 * tile and abs(o['y'] - cp_y) < 1.5 * tile:
                 o['checkpoints'] = (o['checkpoints'] + 1) % len(grid_c)
     
@@ -1338,8 +1350,8 @@ while run:
         p2_screen.blit(controls_text2, (50, height - 40))
     
     screen.blit(p1_screen, (0, 0))
-    screen.blit(p2_screen, (width//2 + 125, 0))
-    py.draw.rect(screen, black, (500, 0, 125, height))
+    screen.blit(p2_screen, (width - p_screen_width, 0))
+    py.draw.rect(screen, black, (500, 0, width - 2 * p_screen_width, height))
     if gamestate_1 != 'session':
         if sess == 'practice':
             sess_text = font.render("Practice", True, white)
@@ -1355,6 +1367,7 @@ while run:
                         o['bestlap'] = 'n'
                         o['checkpoints'] = 0
                         o['on_finish'] = False
+                        o['damage'] = 0
                         o['etime'] = 0
                         o['stime'] = 0
                         o['vel_x'], o['vel_y'] = 0, 0
@@ -1380,6 +1393,8 @@ while run:
     for o in objects:
         if 'Opp' in o['job']:
             laps[o['job']] = o['bestlap'] if o['bestlap'] != 'n' else float("inf")
+            if o['damage'] >= 100:
+                o['opp_text'] = font.render(f"{o['job']}: Crashed", True, white)
     ordered_laps = sorted(laps, key=laps.get)
     lap_surfaces = {
         'p1': best_lap1,
@@ -1389,11 +1404,11 @@ while run:
         lap_surfaces[f'Opp{i}'] = obj['opp_text']
     for index, car in enumerate(ordered_laps):
         y_pos = 90 + (index * 30)
-        screen.blit(lap_surfaces[car], (width//2-115, y_pos))
+        screen.blit(lap_surfaces[car], (p_screen_width + 10, y_pos))
     if gamestate_1 != 'session':
-        screen.blit(sess_text, (width//2 - 115, 10))
+        screen.blit(sess_text, (p_screen_width + 10, 10))
         if sess == 'quali':
-            screen.blit(sess_text1, (width//2 - 115, 40))
+            screen.blit(sess_text1, (p_screen_width + 10, 40))
 
     dt = min(clock.tick(60) / 1000, 0.05)
     py.display.update()
