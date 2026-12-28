@@ -1387,14 +1387,23 @@ while run:
         'p2': p2_best_lap if p2_best_lap != 'n' else float("inf"),
     }
     if p1_best_lap != 'n':
-        best_lap1 = font.render(f"P1: {p1_best_lap//60000}:{(p1_best_lap % 60000) / 1000}", True, white)
+        if p1_damage >= 100:
+            best_lap1 = font.render(f"P1: {p1_best_lap//60000}:{(p1_best_lap % 60000) / 1000} (DNF)", True, white)
+        else:
+            best_lap1 = font.render(f"P1: {p1_best_lap//60000}:{(p1_best_lap % 60000) / 1000}", True, white)
     if p2_best_lap != 'n':
-        best_lap2 = font.render(f"P2: {p2_best_lap//60000}:{(p2_best_lap % 60000) / 1000}", True, white)
+        if p2_damage >= 100:
+            best_lap2 = font.render(f"P2: {p2_best_lap//60000}:{(p2_best_lap % 60000) / 1000} (DNF)", True, white)
+        else:
+            best_lap2 = font.render(f"P2: {p2_best_lap//60000}:{(p2_best_lap % 60000) / 1000}", True, white)
     for o in objects:
         if 'Opp' in o['job']:
             laps[o['job']] = o['bestlap'] if o['bestlap'] != 'n' else float("inf")
             if o['damage'] >= 100:
-                o['opp_text'] = font.render(f"{o['job']}: Crashed", True, white)
+                if o['bestlap'] == 'n':
+                    o['opp_text'] = font.render(f"{o['job']}: No time set (DNF)")
+                else:
+                    o['opp_text'] = font.render(f"{o['job']}: {o['bestlap']//60000}:{(o['bestlap'] % 60000)/1000} (DNF)", True, white)
     ordered_laps = sorted(laps, key=laps.get)
     lap_surfaces = {
         'p1': best_lap1,
