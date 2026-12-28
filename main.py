@@ -813,6 +813,21 @@ ses_text1 = font.render("Practice: 1", True, black)
 ses_text2 = font.render("Qualifying: 2", True, black)
 ses_text3 = font.render("Race: 3", True, black)
 
+def reset_game():
+    gamestate_1, gamestate_2 = 'session', 'session'
+    p1_best_lap, p2_best_lap = 'n', 'n'
+    best_lap1 = font.render("P1: No time set", True, white)
+    best_lap2 = font.render("P2: No time set", True, white)
+    for o in objects:
+        if 'Opp' in o['job']:
+            o['bestlap'] = 'n'
+            o['checkpoints'] = 0
+            o['on_finish'] = False
+            o['etime'] = 0
+            o['stime'] = 0
+            o['vel_x'], o['vel_y'] = 0, 0
+            o['opp_text'] = font.render(f"{o['job']}: No time set", True, white)
+
 sess_time = float('inf')
 elapsed_time1 = 0
 elapsed_time2 = 0
@@ -917,17 +932,7 @@ while run:
     elif gamestate_1 == 'game_settings':
         menu_length = py.time.get_ticks() - menu_time
         if keys[py.K_m]:
-            gamestate_1, gamestate_2 = 'session', 'session'
-            p1_best_lap, p2_best_lap = 'n', 'n'
-            for o in objects:
-                if 'Opp' in o['job']:
-                    o['bestlap'] = 'n'
-                    o['checkpoints'] = 0
-                    o['on_finish'] = False
-                    o['etime'] = 0
-                    o['stime'] = 0
-                    o['vel_x'], o['vel_y'] = 0, 0
-                    o['opp_text'] = font.render(f"{o['job']}: No time set", True, white)
+            reset_game()
     if gamestate_1 == 'playing' and p1_damage < 100:
         elapsed_time1 = py.time.get_ticks() - start_time1
         minutes1 = elapsed_time1 // 60000
@@ -1317,20 +1322,10 @@ while run:
         elif sess == 'quali':
             if sess_time <= 0:
                 sess_time = 0
-                gamestate_1, gamestate_2 = 'session', 'session'
-                p1_best_lap, p2_best_lap = 'n', 'n'
-                for o in objects:
-                    if 'Opp' in o['job']:
-                        o['bestlap'] = 'n'
-                        o['checkpoints'] = 0
-                        o['on_finish'] = False
-                        o['etime'] = 0
-                        o['stime'] = 0
-                        o['vel_x'], o['vel_y'] = 0, 0
-                        o['opp_text'] = font.render(f"{o['job']}: No time set", True, white)
+                reset_game()
             else:
                 sess_time = sess_length - (py.time.get_ticks() - sess_start_time)
-
+                
             sess_text = font.render(f"Qualifying:", True, white)
             if gamestate_1 == 'game_settings':
                 sess_text1 = font.render("Game paused", True, white)
