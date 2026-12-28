@@ -1433,6 +1433,10 @@ while run:
             'p1': p1_laps,
             'p2': p2_laps
         }
+        checkpoints = {
+            'p1': p1_checkpoints[0],
+            'p2': p2_checkpoints[0]
+        }
         if p1_damage >= 100:
             best_lap1 = font.render(f"P1: Lap {p1_laps} (DNF)", True, white)
         else:
@@ -1444,18 +1448,19 @@ while run:
         for o in objects:
             if 'Opp' in o['job']:
                 laps[o['job']] = o['laps']
+                checkpoints[o['job']] = o['checkpoints']
                 if o['damage'] >= 100:
                     o['opp_text'] = font.render(f"{o['job']}: Lap {o['laps']} (DNF)", True, white)
                 else:
                     o['opp_text'] = font.render(f"{o['job']}: Lap {o['laps']}", True, white)
-        ordered_laps = sorted(laps, key=laps.get, reverse=True)
+        ordered_laps = sorted(laps.items(), key=lambda item: (item[1], checkpoints.get(item[0], 0)), reverse=True)
         lap_surfaces = {
             'p1': best_lap1,
             'p2': best_lap2,
         }
         for i, obj in enumerate(objects[2:], start=1):
             lap_surfaces[f'Opp{i}'] = obj['opp_text']
-        for index, car in enumerate(ordered_laps):
+        for index, (car, _) in enumerate(ordered_laps):
             y_pos = 90 + (index * 30)
             screen.blit(lap_surfaces[car], (p_screen_width + 10, y_pos))
     if gamestate_1 != 'session':
