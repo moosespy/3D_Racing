@@ -156,7 +156,7 @@ grid2 = [
     [ 2, 1, 2, 1, 2, 1, 3, 3, 3, 1, 2, 1, 2, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 2, 1, 2, 1 ],
     [ 1, 2, 1, 2, 3, 3, 3, 3, 3, 3, 1, 2, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 1, 2 ],
     [ 2, 1, 2, 1, 3, 3, 3, 3, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,'a',0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 2, 1 ],
-    [ 1, 2, 1, 3, 3, 3, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 1, 2 ],
+    [ 1, 2, 1, 3, 3, 3, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,'a',0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 1, 2 ],
     [ 2, 1, 2, 3, 3, 3, 0, 0, 0 ,0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,'b',0, 0, 0, 0, 0, 3, 3, 3, 1 ],
     [ 1, 2, 1, 3, 3, 0, 0, 0, 0, 0, 1, 2, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 3, 3, 3, 2 ],
     [ 2, 1, 2, 3, 3, 0, 0,'k',0, 1, 2, 1, 2, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 3, 3, 1 ],
@@ -964,6 +964,8 @@ while run:
         if keys[py.K_m]:
             gamestate_1, gamestate_2 = 'session', 'session'
             p1_best_lap, p2_best_lap = 'n', 'n'
+            p1_laps, p2_laps = 0, 0
+            p1_damage, p2_damage = 0
             best_lap1 = font.render("P1: No time set", True, white)
             best_lap2 = font.render("P2: No time set", True, white)
             for o in objects:
@@ -974,6 +976,7 @@ while run:
                     o['damage'] = 0
                     o['etime'] = 0
                     o['stime'] = 0
+                    o['laps'] = 0
                     o['vel_x'], o['vel_y'] = 0, 0
                     o['opp_text'] = font.render(f"{o['job']}: No time set", True, white)
     if gamestate_1 == 'playing' and p1_damage < 100:
@@ -1255,6 +1258,7 @@ while run:
                 o['damage'] += current_speed                
             if abs(o['x'] - cp_x) < 1.5 * tile and abs(o['y'] - cp_y) < 1.5 * tile:
                 o['checkpoints'] = (o['checkpoints'] + 1) % len(grid_c)
+                o['checkpoint_time'] = py.time.get_ticks()
     
     if gamestate_1 != 'menu' and gamestate_1 != 'session':
         wall_distances_1 = raycast(p1_screen, camera1_angle, camera1_x, camera1_y)
@@ -1372,7 +1376,9 @@ while run:
             if sess_time <= 0:
                 sess_time = 0
                 gamestate_1, gamestate_2 = 'session', 'session'
-                p1_best_lap, p2_best_lap = 'n', 'n'
+                p1_best_lap, p2_best_lap = 'n', 'n'                
+                p1_laps, p2_laps = 0, 0
+                p1_damage, p2_damage = 0
                 best_lap1 = font.render("P1: No time set", True, white)
                 best_lap2 = font.render("P2: No time set", True, white)
                 for o in objects:
@@ -1383,6 +1389,7 @@ while run:
                         o['damage'] = 0
                         o['etime'] = 0
                         o['stime'] = 0
+                        o['laps'] = 0
                         o['vel_x'], o['vel_y'] = 0, 0
                         o['opp_text'] = font.render(f"{o['job']}: No time set", True, white)
             else:
