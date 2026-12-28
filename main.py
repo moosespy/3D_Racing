@@ -807,6 +807,11 @@ damage_text1_1 = med_font.render("100 damage: undrivable car.", True, black)
 damage_text2_1 = med_font.render("100 damage: undrivable car.", True, black)
 controls_text1 = med_font.render("Move: wasd | Setup: c | Camera: t, y, u", True, black)
 controls_text2 = med_font.render("Move: arrows | Setup: n | Camera: g, h, j", True, black)
+settings_text = font.render("Press 'm' to go to the main menu.", True, black)
+ses_text = font.render("Choose session (practice/qualifying/race).", True, black)
+ses_text1 = font.render("Practice: 1", True, black)
+ses_text2 = font.render("Qualifying: 2", True, black)
+ses_text3 = font.render("Race: 3", True, black)
 
 sess_time = float('inf')
 elapsed_time1 = 0
@@ -845,10 +850,6 @@ while run:
     p2_speed = p2_speed_aero
     p2_turn = p2_turn_aero
     if gamestate_1 == 'session':
-        ses_text = font.render("Choose session (practice/qualifying/race).", True, black)
-        ses_text1 = font.render("Practice: 1", True, black)
-        ses_text2 = font.render("Qualifying: 2", True, black)
-        ses_text3 = font.render("Race: 3", True, black)
         if keys[py.K_1]:
             gamestate_1 = 'menu'
             gamestate_2 = 'menu'
@@ -857,7 +858,7 @@ while run:
             gamestate_1 = 'menu'
             gamestate_2 = 'menu'
             sess = 'quali'
-            sess_length = 10000
+            sess_length = 180000
         elif keys[py.K_3]:
             gamestate_1 = 'menu'
             gamestate_2 = 'menu'
@@ -914,7 +915,6 @@ while run:
             if 'Opp' in o['job']:
                 o['stime'] = py.time.get_ticks()
     elif gamestate_1 == 'game_settings':
-        settings_text = font.render("Press 'm' to go to the main menu.", True, black)
         menu_length = py.time.get_ticks() - menu_time
         if keys[py.K_m]:
             gamestate_1, gamestate_2 = 'session', 'session'
