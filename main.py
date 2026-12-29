@@ -916,7 +916,7 @@ while run:
             gamestate_1 = 'menu'
             gamestate_2 = 'menu'
             sess = 'quali'
-            sess_length = 90000
+            sess_length = 10000
             finish_order = []
         elif keys[py.K_3]:
             gamestate_1 = 'menu'
@@ -975,6 +975,7 @@ while run:
         for o in objects:
             if 'Opp' in o['job']:
                 o['stime'] = py.time.get_ticks()
+                o['variance'] = random.uniform(-0.1, 0.1)
     elif gamestate_1 == 'game_settings':
         menu_length = py.time.get_ticks() - menu_time
         if keys[py.K_1]:
@@ -1214,8 +1215,8 @@ while run:
         elif 'Opp' in o['job'] and gamestate_1 != 'game_settings' and gamestate_1 != 'menu' and gamestate_1 != 'session' and o['damage'] < 100:
             chunk = grid[int(o['y']//tile)][int(o['x']//tile)]  
             o['etime'] = py.time.get_ticks() - o['stime']
-            cp_x = (grid_c[o['checkpoints']][0]) * tile
-            cp_y = (grid_c[o['checkpoints']][1]) * tile
+            cp_x = (grid_c[o['checkpoints']][0] + o['variance']) * tile
+            cp_y = (grid_c[o['checkpoints']][1] + o['variance']) * tile
             dist_x = (cp_x - o['x'])
             dist_y = (cp_y - o['y'])
             des_angle = math.atan2(dist_y, dist_x)
@@ -1275,6 +1276,7 @@ while run:
                 o['damage'] += current_speed   
             if abs(o['x'] - cp_x) < 1.5 * tile and abs(o['y'] - cp_y) < 1.5 * tile:
                 o['checkpoints'] = (o['checkpoints'] + 1) % len(grid_c)
+                o['variance'] = random.uniform(-0.1, 0.1)
                 o['checkpoint_time'] = py.time.get_ticks()
             chunk = grid[int(o['y']//tile)][int(o['x']//tile)]  
             if chunk == 4:
