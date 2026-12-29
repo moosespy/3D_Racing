@@ -1352,6 +1352,7 @@ while run:
                 damage_text1_1 = med_font.render("Press '1' to restart with 0 damage.", True, black)
                 if keys[py.K_1]:
                     p1_damage = 0
+                    p1_vel_x, p1_vel_y = 0, 0
                     p1_x, p1_y, p1_angle = start_x, start_y, start_angle
                     damage_text1_1 = med_font.render("100 damage: undrivable car.", True, black)
 
@@ -1397,6 +1398,7 @@ while run:
                 damage_text2_1 = med_font.render("Press '0' to restart with 0 damage.", True, black)
                 if keys[py.K_0]:
                     p2_damage = 0
+                    p2_vel_x, p2_vel_y = 0, 0
                     p2_x, p2_y, p2_angle = start_x, start_y, start_angle
                     damage_text2_1 = med_font.render("100 damage: undrivable car.", True, black)
             else:
