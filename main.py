@@ -294,6 +294,8 @@ sess = 'practice'
 
 p1_checkpoints = [0]
 p2_checkpoints = [0]
+p1_checkpoint_time = 0
+p2_checkpoint_time = 0
 camera1 = 'exact'
 camera2 = 'exact'
 
@@ -341,6 +343,7 @@ objects = [
         'bestlap': 'n',
         'laps': 0,
         'checkpoints': 0,
+        'checkpoint_time': 0,
         'on_finish': False,
         'opp_text': font.render("Opp1: No time set", True, white),
         'sprites': [opp_f, opp_fr, opp_r, opp_br, opp_b, opp_bl, opp_l, opp_fl]
@@ -372,6 +375,7 @@ objects = [
         'bestlap': 'n',
         'laps': 0,
         'checkpoints': 0,
+        'checkpoint_time': 0,
         'on_finish': False,
         'opp_text': font.render("Opp2: No time set", True, white),
         'sprites': [opp_f, opp_fr, opp_r, opp_br, opp_b, opp_bl, opp_l, opp_fl]
@@ -402,6 +406,7 @@ objects = [
         'stime': 0.0,   #start
         'bestlap': 'n',
         'laps': 0,
+        'checkpoint_time': 0,
         'checkpoints': 0,
         'on_finish': False,
         'opp_text': font.render("Opp3: No time set", True, white),
@@ -435,6 +440,7 @@ objects = [
         'laps': 0,
         'checkpoints': 0,
         'on_finish': False,
+        'checkpoint_time': 0,
         'opp_text': font.render("Opp4: No time set", True, white),
         'sprites': [opp_f, opp_fr, opp_r, opp_br, opp_b, opp_bl, opp_l, opp_fl]
     },
@@ -466,6 +472,7 @@ objects = [
         'laps': 0,
         'checkpoints': 0,
         'on_finish': False,
+        'checkpoint_time': 0,
         'opp_text': font.render("Opp5: No time set", True, white),
         'sprites': [opp_f, opp_fr, opp_r, opp_br, opp_b, opp_bl, opp_l, opp_fl]
     },
@@ -494,6 +501,7 @@ objects = [
         'etime': 0.0,    #elapsed
         'stime': 0.0,   #start
         'bestlap': 'n',
+        'checkpoint_time': 0,
         'laps': 0,
         'checkpoints': 0,
         'on_finish': False,
@@ -528,6 +536,7 @@ objects = [
         'laps': 0,
         'checkpoints': 0,
         'on_finish': False,
+        'checkpoint_time': 0,
         'opp_text': font.render("Opp7: No time set", True, white),
         'sprites': [opp_f, opp_fr, opp_r, opp_br, opp_b, opp_bl, opp_l, opp_fl]
     },
@@ -558,6 +567,7 @@ objects = [
         'bestlap': 'n',
         'laps': 0,
         'checkpoints': 0,
+        'checkpoint_time': 0,
         'on_finish': False,
         'opp_text': font.render("Opp8: No time set", True, white),
         'sprites': [opp_f, opp_fr, opp_r, opp_br, opp_b, opp_bl, opp_l, opp_fl]
@@ -712,7 +722,7 @@ def render_objects(screen, p_x, p_y, p_z, p_angle, px2, py2, color, objects, cam
                 ray_idx = int(num_rays * px / screen.get_width())
                 if 0 <= ray_idx < len(wall_distances) and perp_dist < wall_distances[ray_idx]:
                     screen.blit(scaled_sprite, (px, draw_y), (stripe, 0, 1, sprite_h))
-def move_player(angle, speed, x, y, accel_set, vel_x, vel_y, turn, brakes, tires, damage, start_time, time, best_lap, on_finish, up, down, right, left, checkpoints, laps):
+def move_player(angle, speed, x, y, accel_set, vel_x, vel_y, turn, brakes, tires, damage, start_time, time, best_lap, on_finish, up, down, right, left, checkpoints, checkpoint_time, laps):
     dx = math.cos(angle) * speed
     dy = math.sin(angle) * speed
     right_x = -dy
@@ -724,6 +734,7 @@ def move_player(angle, speed, x, y, accel_set, vel_x, vel_y, turn, brakes, tires
     dist_y = ((grid_c[checkpoints[0]][1]+0.5)*tile - y)
     if (abs(dist_x) < 2.5 * tile and abs(dist_y) < 2.5 * tile):
         checkpoints.insert(0, (checkpoints[0] + 1) % len(grid_c))
+        checkpoint_time = py.time.get_ticks()
     if chunk == 4:
         if not on_finish and len(grid_c) - 1 in checkpoints and checkpoints.count(0) == 2:
             if best_lap == 'n' or time < best_lap:
@@ -774,7 +785,7 @@ def move_player(angle, speed, x, y, accel_set, vel_x, vel_y, turn, brakes, tires
     else:
         vel_y *= -0.4
         damage += current_speed
-    return x, y, angle, vel_x, vel_y, damage, start_time, best_lap, on_finish, dx, dy, checkpoints, laps
+    return x, y, angle, vel_x, vel_y, damage, start_time, best_lap, on_finish, dx, dy, checkpoints, checkpoint_time, laps
 def camera(p_x, p_y, p_z, dx, dy, camera, p_angle, cam_1, cam_2, cam_3):
     if keys[cam_1]:
         camera = 'exact'
@@ -983,7 +994,7 @@ while run:
         elapsed_time1 = py.time.get_ticks() - start_time1
         minutes1 = elapsed_time1 // 60000
         seconds1 = (elapsed_time1 % 60000) / 1000
-        p1_x, p1_y, p1_angle, p1_vel_x, p1_vel_y, p1_damage, start_time1, p1_best_lap, p1_on_finish, p1_dx, p1_dy, p1_checkpoints, p1_laps = move_player(p1_angle, p1_speed, p1_x, p1_y, p1_accel, p1_vel_x, p1_vel_y, p1_turn, p1_brakes, p1_tires, p1_damage, start_time1, elapsed_time1, p1_best_lap, p1_on_finish, py.K_w, py.K_s, py.K_d, py.K_a, p1_checkpoints, p1_laps)
+        p1_x, p1_y, p1_angle, p1_vel_x, p1_vel_y, p1_damage, start_time1, p1_best_lap, p1_on_finish, p1_dx, p1_dy, p1_checkpoints, p1_checkpoint_time, p1_laps = move_player(p1_angle, p1_speed, p1_x, p1_y, p1_accel, p1_vel_x, p1_vel_y, p1_turn, p1_brakes, p1_tires, p1_damage, start_time1, elapsed_time1, p1_best_lap, p1_on_finish, py.K_w, py.K_s, py.K_d, py.K_a, p1_checkpoints, p1_checkpoint_time, p1_laps)
         camera1, camera1_x, camera1_y, camera1_z, camera1_angle = camera(p1_x, p1_y, p1_z, p1_dx, p1_dy, camera1, p1_angle, py.K_t, py.K_y, py.K_u)
         if keys[py.K_c]:
             gamestate_1 = 'setup'
@@ -991,7 +1002,7 @@ while run:
         elapsed_time2 = py.time.get_ticks() - start_time2
         minutes2 = elapsed_time2 // 60000
         seconds2 = (elapsed_time2 % 60000) / 1000
-        p2_x, p2_y, p2_angle, p2_vel_x, p2_vel_y, p2_damage, start_time2, p2_best_lap, p2_on_finish, p2_dx, p2_dy, p2_checkpoints, p2_laps = move_player(p2_angle, p2_speed, p2_x, p2_y, p2_accel, p2_vel_x, p2_vel_y, p2_turn, p2_brakes, p2_tires, p2_damage, start_time2, elapsed_time2, p2_best_lap, p2_on_finish, py.K_UP, py.K_DOWN, py.K_RIGHT, py.K_LEFT, p2_checkpoints, p2_laps)
+        p2_x, p2_y, p2_angle, p2_vel_x, p2_vel_y, p2_damage, start_time2, p2_best_lap, p2_on_finish, p2_dx, p2_dy, p2_checkpoints, p2_checkpoint_time, p2_laps = move_player(p2_angle, p2_speed, p2_x, p2_y, p2_accel, p2_vel_x, p2_vel_y, p2_turn, p2_brakes, p2_tires, p2_damage, start_time2, elapsed_time2, p2_best_lap, p2_on_finish, py.K_UP, py.K_DOWN, py.K_RIGHT, py.K_LEFT, p2_checkpoints, p2_checkpoint_time, p2_laps)
         camera2, camera2_x, camera2_y, camera2_z, camera2_angle = camera(p2_x, p2_y, p2_z, p2_dx, p2_dy, camera2, p2_angle, py.K_g, py.K_h, py.K_j)
         if keys[py.K_n]:
             gamestate_2 = 'setup'
@@ -1444,6 +1455,10 @@ while run:
             'p1': p1_checkpoints[0],
             'p2': p2_checkpoints[0]
         }
+        checkpoint_times = {
+            'p1': p1_checkpoint_time,
+            'p2': p2_checkpoint_time,
+        }
         if p1_damage >= 100:
             best_lap1 = font.render(f"P1: Lap {p1_laps} (DNF)", True, white)
         else:
@@ -1456,11 +1471,12 @@ while run:
             if 'Opp' in o['job']:
                 laps[o['job']] = o['laps']
                 checkpoints[o['job']] = o['checkpoints']
+                checkpoint_times[o['job']] = o['checkpoint_time']
                 if o['damage'] >= 100:
                     o['opp_text'] = font.render(f"{o['job']}: Lap {o['laps']} (DNF)", True, white)
                 else:
                     o['opp_text'] = font.render(f"{o['job']}: Lap {o['laps']}", True, white)
-        ordered_laps = sorted(laps.items(), key=lambda item: (item[1], checkpoints.get(item[0], 0)), reverse=True)
+        ordered_laps = sorted(laps.items(), key=lambda item: (item[1], checkpoints.get(item[0], 0), -1 * checkpoint_times.get(item[0], 0)), reverse=True)
         lap_surfaces = {
             'p1': best_lap1,
             'p2': best_lap2,
