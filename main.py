@@ -1213,13 +1213,23 @@ while run:
             o['y'] = p2_y
             o['z'] = p2_z
         elif 'Opp' in o['job'] and gamestate_1 != 'game_settings' and gamestate_1 != 'menu' and gamestate_1 != 'session' and o['damage'] < 100:
-            chunk = grid[int(o['y']//tile)][int(o['x']//tile)]  
+            chunk = grid[int(o['y']//tile)][int(o['x']//tile)]
+            current_speed = math.hypot(o['vel_x'], o['vel_y'])
             o['etime'] = py.time.get_ticks() - o['stime']
-            cp_x = (grid_c[o['checkpoints']][0] + o['variance']) * tile
-            cp_y = (grid_c[o['checkpoints']][1] + o['variance']) * tile
+            cp_x = (grid_c[o['checkpoints']][0]) * tile
+            cp_y = (grid_c[o['checkpoints']][1]) * tile
             dist_x = (cp_x - o['x'])
             dist_y = (cp_y - o['y'])
             des_angle = math.atan2(dist_y, dist_x)
+            sight = max(tile * 1.5, current_speed * 5)
+            left_x = int((o['x'] + math.cos(o['angle'] - 0.25) * sight) // tile)
+            left_y = int((o['y'] + math.sin(o['angle'] - 0.25) * sight) // tile)
+            right_x = int((o['x'] + math.cos(o['angle'] + 0.25) * sight) // tile)
+            right_y = int((o['y'] + math.sin(o['angle'] + 0.25) * sight) // tile)
+            if 0 <= left_y < len(grid) and 0 <= left_x < len(grid[0]) and grid[left_y][left_x] in (1, 2):
+                des_angle += 0.2
+            elif 0 <= right_y < len(grid) and 0 <= right_x < len(grid[0]) and grid[right_y][right_x] in (1, 2):
+                des_angle -= 0.2
             diff = (des_angle - o['angle'] + math.pi) % (2 * math.pi) - math.pi
             if diff > 0:
                 o['angle'] += min(o['turn'], abs(diff))
@@ -1236,7 +1246,6 @@ while run:
             grip = 0.5 if chunk == 3 else 1.0
             accel = 0.25 + o['accel'] * 0.25
 
-            current_speed = math.hypot(o['vel_x'], o['vel_y'])
             if current_speed > o['min_b_speed'] and (abs(diff) > math.radians(o['cp_angle']) or (upcoming_turn > math.radians(o['n_cp_angle']) and math.hypot(dist_x, dist_y) < o['cp_b_dist'] * tile)):
                 brake_force = min(current_speed, (1.5 * accel) * o['brakes'] * grip)
                 o['vel_x'] -= (o['vel_x'] / current_speed) * brake_force
