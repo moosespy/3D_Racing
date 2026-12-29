@@ -737,10 +737,9 @@ def move_player(angle, speed, x, y, accel_set, vel_x, vel_y, turn, brakes, tires
         checkpoints.insert(0, (checkpoints[0] + 1) % len(grid_c))
         checkpoint_time = py.time.get_ticks()
     if chunk == 4:
-        if not on_finish and len(grid_c) - 1 in checkpoints and checkpoints.count(0) == 2:
+        if not on_finish and len(grid_c) - 1 in checkpoints and checkpoints.count(0) >= 2:
             if best_lap == 'n' or time < best_lap:
                 best_lap = time
-            print('0')
             laps += 1
             checkpoints = [0]
             start_time = py.time.get_ticks()
@@ -835,11 +834,13 @@ def camera(p_x, p_y, p_z, dx, dy, camera, p_angle, cam_1, cam_2, cam_3):
     return camera, camera_x, camera_y, camera_z, camera_angle
 
 def reset_game():
-    global gamestate_1, gamestate_2, p1_best_lap, p2_best_lap, p1_laps, p2_laps, p1_damage, p2_damage, p1_checkpoints, p2_checkpoints, best_lap1, best_lap2, objects
+    global gamestate_1, gamestate_2, p1_best_lap, p2_best_lap, p1_laps, p2_laps, p1_damage, p2_damage, p1_checkpoints, p2_checkpoints, p1_vel_x, p1_vel_y, p2_vel_x, p2_vel_y, best_lap1, best_lap2, objects
     gamestate_1, gamestate_2 = 'session', 'session'
-    p1_best_lap, p2_best_lap = 'n', 'n'                
+    p1_best_lap, p2_best_lap = 'n', 'n'
     p1_laps, p2_laps = 0, 0
     p1_damage, p2_damage = 0, 0
+    p1_vel_x, p1_vel_y, p2_vel_x, p2_vel_y = 0, 0, 0, 0
+    finish_order = []
     p1_checkpoints, p2_checkpoints = [0], [0]
     best_lap1 = font.render("P1: No time set", True, white)
     best_lap2 = font.render("P2: No time set", True, white)
@@ -915,12 +916,13 @@ while run:
             gamestate_1 = 'menu'
             gamestate_2 = 'menu'
             sess = 'quali'
-            sess_length = 180000
+            sess_length = 90000
+            finish_order = []
         elif keys[py.K_3]:
             gamestate_1 = 'menu'
             gamestate_2 = 'menu'
             sess = 'race'
-            sess_length = 0
+            sess_length = 5
             finish_order = []
     if gamestate_1 == 'menu':
         menu_text = font.render("Choose a track: 4, 5, 6", True, black)
@@ -1401,7 +1403,9 @@ while run:
         elif sess == 'quali':
             if sess_time <= 0:
                 sess_time = 0
-                reset_game()
+                for i in range(3):
+                    finish_order.append(ordered_laps[i])
+                gamestate_1, gamestate_2 = 'quali_end', 'quali_end'
             else:
                 sess_time = sess_length - (py.time.get_ticks() - sess_start_time)
 
@@ -1412,7 +1416,7 @@ while run:
                 sess_text1 = font.render(f"{sess_time//60000}:{int((sess_time % 60000)/1000):02d}", True, white)
         elif sess == 'race':
             sess_text = big_font.render("Race", True, white)
-    if gamestate_1 not in ('session', 'menu', 'race_end', 'game_end', 'game_settings'):
+    if gamestate_1 not in ('session', 'menu', 'race_end', 'quali_end', 'game_settings'):
         if sess != 'race':
             laps = {
                 'p1': p1_best_lap if p1_best_lap != 'n' else float("inf"),
@@ -1491,15 +1495,15 @@ while run:
             for index, (car, _) in enumerate(ordered_laps):
                 y_pos = 90 + (index * 30)
                 screen.blit(lap_surfaces[car], (p_screen_width + 10, y_pos))
-            if len(finish_order) > 3:
+            if len(finish_order) >= 3:
                 reset_game()
                 print(finish_order)
                 gamestate_1, gamestate_2 = 'race_end', 'race_end'
     if gamestate_1 != 'session':
         screen.blit(sess_text, (p_screen_width + 10, 10))
         if sess == 'quali':
-            screen.blit(sess_text1, (p_screen_width + 10, 40))
-    if gamestate_1 == 'race_end':
+            screen.blit(sess_text1, (p_screen_width + 10, 40))        
+    if gamestate_1 in ('race_end', 'quali_end'):
         finish_text = font.render("Results:", True, white)
         finish_text1 = font.render(f"1st: {finish_order[0]}", True, white)
         finish_text2 = font.render(f"2nd: {finish_order[1]}", True, white)
