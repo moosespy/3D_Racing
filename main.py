@@ -834,11 +834,12 @@ def camera(p_x, p_y, p_z, dx, dy, camera, p_angle, cam_1, cam_2, cam_3):
     return camera, camera_x, camera_y, camera_z, camera_angle
 
 def reset_game():
-    global gamestate_1, gamestate_2, p1_best_lap, p2_best_lap, p1_laps, p2_laps, p1_damage, p2_damage, best_lap1, best_lap2, objects
+    global gamestate_1, gamestate_2, p1_best_lap, p2_best_lap, p1_laps, p2_laps, p1_damage, p2_damage, p1_checkpoints, p2_checkpoints, best_lap1, best_lap2, objects
     gamestate_1, gamestate_2 = 'session', 'session'
     p1_best_lap, p2_best_lap = 'n', 'n'                
     p1_laps, p2_laps = 0, 0
     p1_damage, p2_damage = 0, 0
+    p1_checkpoints, p2_checkpoints = [], []
     best_lap1 = font.render("P1: No time set", True, white)
     best_lap2 = font.render("P2: No time set", True, white)
     for o in objects:
@@ -918,7 +919,8 @@ while run:
             gamestate_1 = 'menu'
             gamestate_2 = 'menu'
             sess = 'race'
-            sess_length = 5
+            sess_length = 1
+            finish_order = []
     if gamestate_1 == 'menu':
         menu_text = font.render("Choose a track: 4, 5, 6", True, black)
         if keys[py.K_4]:
@@ -999,7 +1001,10 @@ while run:
         elapsed_time1 = py.time.get_ticks() - start_time1
         minutes1 = elapsed_time1 // 60000
         seconds1 = (elapsed_time1 % 60000) / 1000
-        p1_x, p1_y, p1_angle, p1_vel_x, p1_vel_y, p1_damage, start_time1, p1_best_lap, p1_on_finish, p1_dx, p1_dy, p1_checkpoints, p1_checkpoint_time, p1_laps = move_player(p1_angle, p1_speed, p1_x, p1_y, p1_accel, p1_vel_x, p1_vel_y, p1_turn, p1_brakes, p1_tires, p1_damage, start_time1, elapsed_time1, p1_best_lap, p1_on_finish, py.K_w, py.K_s, py.K_d, py.K_a, p1_checkpoints, p1_checkpoint_time, p1_laps)
+        if sess == 'race' and p1_laps > sess_length:
+            pass
+        else:
+            p1_x, p1_y, p1_angle, p1_vel_x, p1_vel_y, p1_damage, start_time1, p1_best_lap, p1_on_finish, p1_dx, p1_dy, p1_checkpoints, p1_checkpoint_time, p1_laps = move_player(p1_angle, p1_speed, p1_x, p1_y, p1_accel, p1_vel_x, p1_vel_y, p1_turn, p1_brakes, p1_tires, p1_damage, start_time1, elapsed_time1, p1_best_lap, p1_on_finish, py.K_w, py.K_s, py.K_d, py.K_a, p1_checkpoints, p1_checkpoint_time, p1_laps)
         camera1, camera1_x, camera1_y, camera1_z, camera1_angle = camera(p1_x, p1_y, p1_z, p1_dx, p1_dy, camera1, p1_angle, py.K_t, py.K_y, py.K_u)
         if keys[py.K_c]:
             gamestate_1 = 'setup'
@@ -1403,83 +1408,89 @@ while run:
                 sess_text1 = font.render(f"{sess_time//60000}:{int((sess_time % 60000)/1000):02d}", True, white)
         elif sess == 'race':
             sess_text = font.render(f"Race", True, white)
-            if any(lap > 5 for lap in (p1_laps, p2_laps)):
-                reset_game()
-    if sess != 'race':
-        laps = {
-            'p1': p1_best_lap if p1_best_lap != 'n' else float("inf"),
-            'p2': p2_best_lap if p2_best_lap != 'n' else float("inf"),
-        }
-        if p1_best_lap != 'n':
-            if p1_damage >= 100:
-                best_lap1 = font.render(f"P1: {p1_best_lap//60000}:{(p1_best_lap % 60000) / 1000} (DNF)", True, white)
-            else:
-                best_lap1 = font.render(f"P1: {p1_best_lap//60000}:{(p1_best_lap % 60000) / 1000}", True, white)
-        if p2_best_lap != 'n':
-            if p2_damage >= 100:
-                best_lap2 = font.render(f"P2: {p2_best_lap//60000}:{(p2_best_lap % 60000) / 1000} (DNF)", True, white)
-            else:
-                best_lap2 = font.render(f"P2: {p2_best_lap//60000}:{(p2_best_lap % 60000) / 1000}", True, white)
-        for o in objects:
-            if 'Opp' in o['job']:
-                laps[o['job']] = o['bestlap'] if o['bestlap'] != 'n' else float("inf")
-                if o['damage'] >= 100:
-                    if o['bestlap'] == 'n':
-                        o['opp_text'] = font.render(f"{o['job']}: No time set (DNF)", True, white)
-                    else:
-                        o['opp_text'] = font.render(f"{o['job']}: {o['bestlap']//60000}:{(o['bestlap'] % 60000)/1000} (DNF)", True, white)
-        ordered_laps = sorted(laps, key=laps.get)
-        lap_surfaces = {
-            'p1': best_lap1,
-            'p2': best_lap2,
-        }
-        for i, obj in enumerate(objects[2:], start=1):
-            lap_surfaces[f'Opp{i}'] = obj['opp_text']
-        for index, car in enumerate(ordered_laps):
-            y_pos = 90 + (index * 30)
-            screen.blit(lap_surfaces[car], (p_screen_width + 10, y_pos))
-    else:
-        laps = {
-            'p1': p1_laps,
-            'p2': p2_laps
-        }
-        checkpoints = {
-            'p1': p1_checkpoints[0],
-            'p2': p2_checkpoints[0]
-        }
-        checkpoint_times = {
-            'p1': p1_checkpoint_time,
-            'p2': p2_checkpoint_time,
-        }
-        if p1_damage >= 100:
-            best_lap1 = font.render(f"P1: Lap {p1_laps} (DNF)", True, white)
-        else:
-            best_lap1 = font.render(f"P1: Lap {p1_laps}", True, white)
-        if p2_damage >= 100:
-            best_lap2 = font.render(f"P2: Lap {p2_laps} (DNF)", True, white)
-        else:
-            best_lap2 = font.render(f"P2: Lap {p2_laps}", True, white)
-        for o in objects:
-            if 'Opp' in o['job']:
-                laps[o['job']] = o['laps']
-                if o['laps'] > 5:
-                    reset_game()
-                checkpoints[o['job']] = o['checkpoints']
-                checkpoint_times[o['job']] = o['checkpoint_time']
-                if o['damage'] >= 100:
-                    o['opp_text'] = font.render(f"{o['job']}: Lap {o['laps']} (DNF)", True, white)
+    if gamestate_1 not in ('session', 'menu'):
+        if sess != 'race':
+            laps = {
+                'p1': p1_best_lap if p1_best_lap != 'n' else float("inf"),
+                'p2': p2_best_lap if p2_best_lap != 'n' else float("inf"),
+            }
+            if p1_best_lap != 'n':
+                if p1_damage >= 100:
+                    best_lap1 = font.render(f"P1: {p1_best_lap//60000}:{(p1_best_lap % 60000) / 1000} (DNF)", True, white)
                 else:
-                    o['opp_text'] = font.render(f"{o['job']}: Lap {o['laps']}", True, white)
-        ordered_laps = sorted(laps.items(), key=lambda item: (item[1], checkpoints.get(item[0], 0), -1 * checkpoint_times.get(item[0], 0)), reverse=True)
-        lap_surfaces = {
-            'p1': best_lap1,
-            'p2': best_lap2,
-        }
-        for i, obj in enumerate(objects[2:], start=1):
-            lap_surfaces[f'Opp{i}'] = obj['opp_text']
-        for index, (car, _) in enumerate(ordered_laps):
-            y_pos = 90 + (index * 30)
-            screen.blit(lap_surfaces[car], (p_screen_width + 10, y_pos))
+                    best_lap1 = font.render(f"P1: {p1_best_lap//60000}:{(p1_best_lap % 60000) / 1000}", True, white)
+            if p2_best_lap != 'n':
+                if p2_damage >= 100:
+                    best_lap2 = font.render(f"P2: {p2_best_lap//60000}:{(p2_best_lap % 60000) / 1000} (DNF)", True, white)
+                else:
+                    best_lap2 = font.render(f"P2: {p2_best_lap//60000}:{(p2_best_lap % 60000) / 1000}", True, white)
+            for o in objects:
+                if 'Opp' in o['job']:
+                    laps[o['job']] = o['bestlap'] if o['bestlap'] != 'n' else float("inf")
+                    if o['damage'] >= 100:
+                        if o['bestlap'] == 'n':
+                            o['opp_text'] = font.render(f"{o['job']}: No time set (DNF)", True, white)
+                        else:
+                            o['opp_text'] = font.render(f"{o['job']}: {o['bestlap']//60000}:{(o['bestlap'] % 60000)/1000} (DNF)", True, white)
+            ordered_laps = sorted(laps, key=laps.get)
+            lap_surfaces = {
+                'p1': best_lap1,
+                'p2': best_lap2,
+            }
+            for i, obj in enumerate(objects[2:], start=1):
+                lap_surfaces[f'Opp{i}'] = obj['opp_text']
+            for index, car in enumerate(ordered_laps):
+                y_pos = 90 + (index * 30)
+                screen.blit(lap_surfaces[car], (p_screen_width + 10, y_pos))
+        else:
+            laps = {
+                'p1': p1_laps,
+                'p2': p2_laps
+            }
+            checkpoints = {
+                'p1': p1_checkpoints[0],
+                'p2': p2_checkpoints[0]
+            }
+            checkpoint_times = {
+                'p1': p1_checkpoint_time,
+                'p2': p2_checkpoint_time,
+            }
+            if p1_damage >= 100:
+                best_lap1 = font.render(f"P1: Lap {p1_laps} (DNF)", True, white)
+            else:
+                best_lap1 = font.render(f"P1: Lap {p1_laps}", True, white)
+            if p2_damage >= 100:
+                best_lap2 = font.render(f"P2: Lap {p2_laps} (DNF)", True, white)
+            else:
+                best_lap2 = font.render(f"P2: Lap {p2_laps}", True, white)
+            for o in objects:
+                if 'Opp' in o['job']:
+                    laps[o['job']] = o['laps']
+                    checkpoints[o['job']] = o['checkpoints']
+                    checkpoint_times[o['job']] = o['checkpoint_time']
+                    if o['damage'] >= 100:
+                        o['opp_text'] = font.render(f"{o['job']}: Lap {o['laps']} (DNF)", True, white)
+                    else:
+                        o['opp_text'] = font.render(f"{o['job']}: Lap {o['laps']}", True, white)
+            for racer, lap_count in laps.items():
+                if lap_count > sess_length:
+                    if racer not in finish_order:
+                        finish_order.append(racer)
+
+                #gamestate_1, gamestate_2 = 'race_end', 'race_end'
+            ordered_laps = sorted(laps.items(), key=lambda item: (item[1], checkpoints.get(item[0], 0), -1 * checkpoint_times.get(item[0], 0)), reverse=True)
+            lap_surfaces = {
+                'p1': best_lap1,
+                'p2': best_lap2,
+            }
+            for i, obj in enumerate(objects[2:], start=1):
+                lap_surfaces[f'Opp{i}'] = obj['opp_text']
+            for index, (car, _) in enumerate(ordered_laps):
+                y_pos = 90 + (index * 30)
+                screen.blit(lap_surfaces[car], (p_screen_width + 10, y_pos))
+            if len(finish_order) > 3:
+                reset_game()
+                print(finish_order)
     if gamestate_1 != 'session':
         screen.blit(sess_text, (p_screen_width + 10, 10))
         if sess == 'quali':
