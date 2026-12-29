@@ -27,6 +27,7 @@ clock = py.time.Clock()
 small_font = py.font.SysFont(None, 20)
 med_font = py.font.SysFont(None, 30)
 font = py.font.SysFont(None, 35)
+big_font = py.font.SysFont(None, 40)
 
 wall = [255, 30, 0]
 wall_2 = [0, 30, 255]
@@ -166,8 +167,8 @@ grid2 = [
     [ 2, 1, 2, 1, 2, 1, 2, 0, 0, 0, 0, 0, 3, 3, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 3, 3, 1 ],
     [ 1, 2, 1, 2, 1, 2, 1, 2, 3, 0, 0, 0, 3, 3, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 2 ],
     [ 2, 1, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 3, 3, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 1 ],
-    [ 1, 2, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 3, 3, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 1, 2 ],
-    [ 2, 1, 3, 3, 0, 0, 0,'j',0, 0, 0, 0, 3, 3, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3, 3, 0, 0, 0, 0,'c',0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 2, 1, 2, 1 ],
+    [ 1, 2, 3, 3, 3, 0, 0, 0,'j',0, 0, 0, 3, 3, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 1, 2 ],
+    [ 2, 1, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3, 3, 0, 0, 0, 0,'c',0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 2, 1, 2, 1 ],
     [ 1, 2, 3, 3, 0, 0, 0, 0, 0, 0, 0, 3, 1, 2, 1, 3, 3, 3, 3, 3, 3, 3, 1, 2, 1, 2, 3, 3, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 2, 1, 2, 1, 2 ],
     [ 2, 3, 3, 3, 0, 0, 0, 0, 3, 3, 3, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 1, 3, 3, 0, 0, 0, 0, 0, 3, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1 ],
     [ 1, 3, 3, 3, 0, 0, 0, 3, 3, 3, 1, 2, 3, 3, 3, 3, 0, 0, 0, 0, 3, 3, 3, 3, 3, 2, 3, 3, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 1, 2, 1, 2, 1, 2 ],
@@ -194,7 +195,7 @@ grid3 = [
     [ 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,'g',0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 2, 1, 2, 1, 2, 1, 2, 1 ],
     [ 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 3, 3, 3, 3, 3, 2, 1, 2, 3, 3, 3, 3, 0, 0, 0, 0, 0,'f',0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 1, 2, 1, 2, 1, 2 ],
     [ 2, 1, 2, 1, 2, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 1, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 2, 1, 2, 1 ],
-    [ 1, 2, 1, 2, 1, 2, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 2, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 2, 1, 2 ],
+    [ 1, 2, 1, 2, 1, 2, 1, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 2, 1, 2 ],
     [ 2, 1, 2, 1, 2, 3, 3, 3, 3, 0, 0, 0, 0, 0, 3, 0, 0, 0, 3, 3, 2, 1, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 1, 2, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 2, 1 ],
     [ 1, 2, 1, 2, 1, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 1, 2, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 1, 2, 1, 2, 1, 2, 1, 2, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 1, 2 ],
     [ 2, 1, 2, 1, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 2, 1, 0, 0, 0, 0, 3, 3, 3, 3, 3, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 1 ],
@@ -839,7 +840,7 @@ def reset_game():
     p1_best_lap, p2_best_lap = 'n', 'n'                
     p1_laps, p2_laps = 0, 0
     p1_damage, p2_damage = 0, 0
-    p1_checkpoints, p2_checkpoints = [], []
+    p1_checkpoints, p2_checkpoints = [0], [0]
     best_lap1 = font.render("P1: No time set", True, white)
     best_lap2 = font.render("P2: No time set", True, white)
     for o in objects:
@@ -919,7 +920,7 @@ while run:
             gamestate_1 = 'menu'
             gamestate_2 = 'menu'
             sess = 'race'
-            sess_length = 1
+            sess_length = 0
             finish_order = []
     if gamestate_1 == 'menu':
         menu_text = font.render("Choose a track: 4, 5, 6", True, black)
@@ -1012,7 +1013,10 @@ while run:
         elapsed_time2 = py.time.get_ticks() - start_time2
         minutes2 = elapsed_time2 // 60000
         seconds2 = (elapsed_time2 % 60000) / 1000
-        p2_x, p2_y, p2_angle, p2_vel_x, p2_vel_y, p2_damage, start_time2, p2_best_lap, p2_on_finish, p2_dx, p2_dy, p2_checkpoints, p2_checkpoint_time, p2_laps = move_player(p2_angle, p2_speed, p2_x, p2_y, p2_accel, p2_vel_x, p2_vel_y, p2_turn, p2_brakes, p2_tires, p2_damage, start_time2, elapsed_time2, p2_best_lap, p2_on_finish, py.K_UP, py.K_DOWN, py.K_RIGHT, py.K_LEFT, p2_checkpoints, p2_checkpoint_time, p2_laps)
+        if sess == 'race' and p2_laps > sess_length:
+            pass
+        else:
+            p2_x, p2_y, p2_angle, p2_vel_x, p2_vel_y, p2_damage, start_time2, p2_best_lap, p2_on_finish, p2_dx, p2_dy, p2_checkpoints, p2_checkpoint_time, p2_laps = move_player(p2_angle, p2_speed, p2_x, p2_y, p2_accel, p2_vel_x, p2_vel_y, p2_turn, p2_brakes, p2_tires, p2_damage, start_time2, elapsed_time2, p2_best_lap, p2_on_finish, py.K_UP, py.K_DOWN, py.K_RIGHT, py.K_LEFT, p2_checkpoints, p2_checkpoint_time, p2_laps)
         camera2, camera2_x, camera2_y, camera2_z, camera2_angle = camera(p2_x, p2_y, p2_z, p2_dx, p2_dy, camera2, p2_angle, py.K_g, py.K_h, py.K_j)
         if keys[py.K_n]:
             gamestate_2 = 'setup'
@@ -1393,7 +1397,7 @@ while run:
     py.draw.rect(screen, black, (500, 0, width - 2 * p_screen_width, height))
     if gamestate_1 != 'session':
         if sess == 'practice':
-            sess_text = font.render("Practice", True, white)
+            sess_text = big_font.render("Practice", True, white)
         elif sess == 'quali':
             if sess_time <= 0:
                 sess_time = 0
@@ -1401,14 +1405,14 @@ while run:
             else:
                 sess_time = sess_length - (py.time.get_ticks() - sess_start_time)
 
-            sess_text = font.render(f"Qualifying:", True, white)
+            sess_text = big_font.render("Qualifying:", True, white)
             if gamestate_1 == 'game_settings':
                 sess_text1 = font.render("Game paused", True, white)
             else:
                 sess_text1 = font.render(f"{sess_time//60000}:{int((sess_time % 60000)/1000):02d}", True, white)
         elif sess == 'race':
-            sess_text = font.render(f"Race", True, white)
-    if gamestate_1 not in ('session', 'menu'):
+            sess_text = big_font.render("Race", True, white)
+    if gamestate_1 not in ('session', 'menu', 'race_end', 'game_end', 'game_settings'):
         if sess != 'race':
             laps = {
                 'p1': p1_best_lap if p1_best_lap != 'n' else float("inf"),
@@ -1477,7 +1481,6 @@ while run:
                     if racer not in finish_order:
                         finish_order.append(racer)
 
-                #gamestate_1, gamestate_2 = 'race_end', 'race_end'
             ordered_laps = sorted(laps.items(), key=lambda item: (item[1], checkpoints.get(item[0], 0), -1 * checkpoint_times.get(item[0], 0)), reverse=True)
             lap_surfaces = {
                 'p1': best_lap1,
@@ -1491,11 +1494,23 @@ while run:
             if len(finish_order) > 3:
                 reset_game()
                 print(finish_order)
+                gamestate_1, gamestate_2 = 'race_end', 'race_end'
     if gamestate_1 != 'session':
         screen.blit(sess_text, (p_screen_width + 10, 10))
         if sess == 'quali':
             screen.blit(sess_text1, (p_screen_width + 10, 40))
-
+    if gamestate_1 == 'race_end':
+        finish_text = font.render("Results:", True, white)
+        finish_text1 = font.render(f"1st: {finish_order[0]}", True, white)
+        finish_text2 = font.render(f"2nd: {finish_order[1]}", True, white)
+        finish_text3 = font.render(f"3rd: {finish_order[2]}", True, white)
+        finish_text = font.render("To continue: 'Enter'", True, white)
+        if keys[py.K_RETURN]:
+            reset_game()
+        screen.blit(finish_text, (p_screen_width + 10, 90))
+        screen.blit(finish_text1, (p_screen_width + 10, 120))
+        screen.blit(finish_text2, (p_screen_width + 10, 150))
+        screen.blit(finish_text3, (p_screen_width + 10, 180))
     dt = min(clock.tick(60) / 1000, 0.05)
     py.display.update()
 
