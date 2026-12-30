@@ -885,6 +885,11 @@ ses_text = font.render("Pick session (practice/qualifying/race).", True, black)
 ses_text1 = font.render("Practice: 1", True, black)
 ses_text2 = font.render("Qualifying: 2", True, black)
 ses_text3 = font.render("Race: 3", True, black)
+finish_text = font.render("Results:", True, white)
+finish_text_1 = font.render("To continue: 'Enter'", True, white)
+
+last_secs = -1
+sess_text1 = font.render("0.00", True, white)
 
 sess_time = float('inf')
 elapsed_time1 = 0
@@ -936,12 +941,14 @@ while run:
             gamestate_1 = 'menu'
             gamestate_2 = 'menu'
             sess = 'practice'
+            sess_text = big_font.render("Practice", True, white)
         elif keys[py.K_2]:
             gamestate_1 = 'menu'
             gamestate_2 = 'menu'
             sess = 'quali'
             sess_length = 180000
             finish_order = []
+            sess_text = big_font.render("Qualifying:", True, white)
         elif keys[py.K_3]:
             gamestate_1 = 'menu'
             gamestate_2 = 'menu'
@@ -951,6 +958,7 @@ while run:
             dnf_order = []
             lights = 0
             light_wait = random.randint(750, 3000)
+            sess_text = big_font.render("Race", True, white)
         p1_screen.blit(ses_text, (10, 10))
         p1_screen.blit(ses_text1, (10, 40))
         p1_screen.blit(ses_text2, (10, 70))
@@ -1418,9 +1426,7 @@ while run:
 
     py.draw.rect(screen, black, (500, 0, width - 2 * p_screen_width, height))
     if gamestate_1 != 'session':
-        if sess == 'practice':
-            sess_text = big_font.render("Practice", True, white)
-        elif sess == 'quali':
+        if sess == 'quali':
             if sess_time <= 0:
                 sess_time = 0
                 for i in range(lb_length):
@@ -1429,13 +1435,13 @@ while run:
             else:
                 sess_time = sess_length - (py.time.get_ticks() - sess_start_time)
 
-            sess_text = big_font.render("Qualifying:", True, white)
             if gamestate_1 == 'game_settings':
                 sess_text1 = font.render("Game paused", True, white)
             else:
-                sess_text1 = font.render(f"{sess_time//60000}:{int((sess_time % 60000)/1000):02d}", True, white)
-        elif sess in ('race', 'race_start'):
-            sess_text = big_font.render("Race", True, white)
+                current_secs = max(0, sess_time // 1000)
+                if current_secs != last_secs:
+                    last_secs = current_secs
+                    sess_text1 = font.render(f"{current_secs // 60}:{current_secs % 60:02d}", True, white)
     if gamestate_1 not in ('session', 'menu', 'race_end', 'quali_end', 'game_settings'):
         if sess in ('practice', 'quali'):
             laps = {
@@ -1543,12 +1549,10 @@ while run:
         if sess == 'quali':
             screen.blit(sess_text1, (p_screen_width + 10, 40))        
     if gamestate_1 in ('race_end', 'quali_end'):
-        finish_text = font.render("Results:", True, white)
         finish_surf = []
         for i in range(lb_length):
             finish_text1 = font.render(f"{i+1}: {finish_order[i]}", True, white)
             finish_surf.append(finish_text1)
-        finish_text_1 = font.render("To continue: 'Enter'", True, white)
         if keys[py.K_RETURN]:
             reset_game()
         screen.blit(finish_text, (p_screen_width + 10, 90))
