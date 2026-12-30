@@ -301,6 +301,7 @@ camera1 = 'exact'
 camera2 = 'exact'
 
 rd_setting = 9
+lb_length = 10
 
 objects = [
     {
@@ -879,7 +880,6 @@ elapsed_time2 = 0
 counter = 0
 run = True
 while run:
-    screen.fill((0, 0, 0))
     for event in py.event.get():
         if event.type == py.QUIT:
             run = False
@@ -934,7 +934,7 @@ while run:
             gamestate_1 = 'menu'
             gamestate_2 = 'menu'
             sess = 'race'
-            sess_length = 5
+            sess_length = 2
             finish_order = []
         p1_screen.blit(ses_text, (10, 10))
         p1_screen.blit(ses_text1, (10, 40))
@@ -1315,92 +1315,93 @@ while run:
             o['y'] = p2_y
             o['z'] = p2_z
         elif 'Opp' in o['job'] and gamestate_1 != 'game_settings' and gamestate_1 != 'menu' and gamestate_1 != 'session' and o['damage'] < 100:
-            chunk = grid[int(o['y']//tile)][int(o['x']//tile)]
-            current_speed = math.hypot(o['vel_x'], o['vel_y'])
-            o['etime'] = py.time.get_ticks() - o['stime']
-            cp_x = (grid_c[o['checkpoints']][0]) * tile
-            cp_y = (grid_c[o['checkpoints']][1]) * tile
-            dist_x = (cp_x - o['x'])
-            dist_y = (cp_y - o['y'])
-            des_angle = math.atan2(dist_y, dist_x)
-            sight = max(tile * 1.5, current_speed * 5)
-            left_x = int((o['x'] + math.cos(o['angle'] - 0.25) * sight) // tile)
-            left_y = int((o['y'] + math.sin(o['angle'] - 0.25) * sight) // tile)
-            right_x = int((o['x'] + math.cos(o['angle'] + 0.25) * sight) // tile)
-            right_y = int((o['y'] + math.sin(o['angle'] + 0.25) * sight) // tile)
-            if 0 <= left_y < len(grid) and 0 <= left_x < len(grid[0]) and grid[left_y][left_x] in (1, 2):
-                des_angle += 0.2
-            elif 0 <= right_y < len(grid) and 0 <= right_x < len(grid[0]) and grid[right_y][right_x] in (1, 2):
-                des_angle -= 0.2
-            diff = (des_angle - o['angle'] + math.pi) % (2 * math.pi) - math.pi
-            if diff > 0:
-                o['angle'] += min(o['turn'], abs(diff))
-            else:
-                o['angle'] -= min(o['turn'], abs(diff))
-            
-            next_cp = (o['checkpoints'] + 1) % len(grid_c)
-            next_cp_x = ((grid_c[next_cp][0]) * tile)
-            next_cp_y = ((grid_c[next_cp][1]) * tile)
-            next_angle = math.atan2(next_cp_y - cp_y, next_cp_x - cp_x)
-            upcoming_turn = abs((next_angle - des_angle + math.pi) % (2 * math.pi) - math.pi)
-            dx = math.cos(o['angle']) * o['speed']
-            dy = math.sin(o['angle']) * o['speed']
-            grip = 0.5 if chunk == 3 else 1.0
-            accel = 0.25 + o['accel'] * 0.25
+            if not(o['laps'] > sess_length and sess == 'race'):
+                chunk = grid[int(o['y']//tile)][int(o['x']//tile)]
+                current_speed = math.hypot(o['vel_x'], o['vel_y'])
+                o['etime'] = py.time.get_ticks() - o['stime']
+                cp_x = (grid_c[o['checkpoints']][0]) * tile
+                cp_y = (grid_c[o['checkpoints']][1]) * tile
+                dist_x = (cp_x - o['x'])
+                dist_y = (cp_y - o['y'])
+                des_angle = math.atan2(dist_y, dist_x)
+                sight = max(tile * 1.5, current_speed * 5)
+                left_x = int((o['x'] + math.cos(o['angle'] - 0.25) * sight) // tile)
+                left_y = int((o['y'] + math.sin(o['angle'] - 0.25) * sight) // tile)
+                right_x = int((o['x'] + math.cos(o['angle'] + 0.25) * sight) // tile)
+                right_y = int((o['y'] + math.sin(o['angle'] + 0.25) * sight) // tile)
+                if 0 <= left_y < len(grid) and 0 <= left_x < len(grid[0]) and grid[left_y][left_x] in (1, 2):
+                    des_angle += 0.2
+                elif 0 <= right_y < len(grid) and 0 <= right_x < len(grid[0]) and grid[right_y][right_x] in (1, 2):
+                    des_angle -= 0.2
+                diff = (des_angle - o['angle'] + math.pi) % (2 * math.pi) - math.pi
+                if diff > 0:
+                    o['angle'] += min(o['turn'], abs(diff))
+                else:
+                    o['angle'] -= min(o['turn'], abs(diff))
+                
+                next_cp = (o['checkpoints'] + 1) % len(grid_c)
+                next_cp_x = ((grid_c[next_cp][0]) * tile)
+                next_cp_y = ((grid_c[next_cp][1]) * tile)
+                next_angle = math.atan2(next_cp_y - cp_y, next_cp_x - cp_x)
+                upcoming_turn = abs((next_angle - des_angle + math.pi) % (2 * math.pi) - math.pi)
+                dx = math.cos(o['angle']) * o['speed']
+                dy = math.sin(o['angle']) * o['speed']
+                grip = 0.5 if chunk == 3 else 1.0
+                accel = 0.25 + o['accel'] * 0.25
 
-            if current_speed > o['min_b_speed'] and (abs(diff) > math.radians(o['cp_angle']) or (upcoming_turn > math.radians(o['n_cp_angle']) and math.hypot(dist_x, dist_y) < o['cp_b_dist'] * tile)):
-                brake_force = min(current_speed, (1.5 * accel) * o['brakes'] * grip)
-                o['vel_x'] -= (o['vel_x'] / current_speed) * brake_force
-                o['vel_y'] -= (o['vel_y'] / current_speed) * brake_force
-            else:
-                o['vel_x'] += dx * accel * grip
-                o['vel_y'] += dy * accel * grip
-    
-            forward_speed = o['vel_x'] * dx + o['vel_y'] * dy
-            lateral_speed = o['vel_x'] * -1 * dy + o['vel_y'] * dx
-            lateral_friction = (0.65+o['tires']/10) if chunk == 0 else (0.65+o['tires']/10)*1.15
-            forward_speed *= min(0.99, 0.98 + (o['tires'] - o['accel']) * 0.032)
-            lateral_speed *= min(0.99, lateral_friction + o['damage']/1000)
-            o['vel_x'] = (dx * forward_speed) + (-dy * lateral_speed)
-            o['vel_y'] = (dy * forward_speed) + (dx * lateral_speed)
-            tile_x = int(o['x']//tile)
-            tile_y = int(o['y']//tile)
-            next_tile_x = int((o['x']+o['vel_x']+dx)//tile)
-            next_tile_y = int((o['y']+o['vel_y']+dy)//tile)
-            if 0 <= tile_y < len(grid) and 0 <= next_tile_x < len(grid[0]):
-                next_chunk_x = grid[tile_y][next_tile_x]
-            else:
-                next_chunk_x = 1
-            if 0 <= next_tile_y < len(grid) and 0 <= tile_x < len(grid[0]):
-                next_chunk_y = grid[next_tile_y][tile_x]
-            else:
-                next_chunk_y = 1
-            if next_chunk_x not in (1, 2):
-                o['x'] += o['vel_x']
-            else:
-                o['vel_x'] *= -0.4
-                o['damage'] += current_speed
-            if next_chunk_y not in (1, 2):
-                o['y'] += o['vel_y']
-            else:
-                o['vel_y'] *= -0.4
-                o['damage'] += current_speed   
-            if abs(o['x'] - cp_x) < 1.5 * tile and abs(o['y'] - cp_y) < 1.5 * tile:
-                o['checkpoints'] = (o['checkpoints'] + 1) % len(grid_c)
-                o['variance'] = random.uniform(-0.1, 0.1)
-                o['checkpoint_time'] = py.time.get_ticks()
-            chunk = grid[int(o['y']//tile)][int(o['x']//tile)]  
-            if chunk == 4:
-                if not o['on_finish'] and o['checkpoints'] == 0:
-                    if o['bestlap'] == 'n' or o['etime'] < o['bestlap']:
-                        o['bestlap'] = o['etime']
-                        o['opp_text'] = font.render(f"{o['job']}: {o['bestlap']//60000}:{(o['bestlap'] % 60000)/1000}", True, white)
-                    o['stime'] = py.time.get_ticks()
-                    o['on_finish'] = True
-                    o['laps'] += 1
-            elif chunk != 4:
-                o['on_finish'] = False           
-    
+                if current_speed > o['min_b_speed'] and (abs(diff) > math.radians(o['cp_angle']) or (upcoming_turn > math.radians(o['n_cp_angle']) and math.hypot(dist_x, dist_y) < o['cp_b_dist'] * tile)):
+                    brake_force = min(current_speed, (1.5 * accel) * o['brakes'] * grip)
+                    o['vel_x'] -= (o['vel_x'] / current_speed) * brake_force
+                    o['vel_y'] -= (o['vel_y'] / current_speed) * brake_force
+                else:
+                    o['vel_x'] += dx * accel * grip
+                    o['vel_y'] += dy * accel * grip
+        
+                forward_speed = o['vel_x'] * dx + o['vel_y'] * dy
+                lateral_speed = o['vel_x'] * -1 * dy + o['vel_y'] * dx
+                lateral_friction = (0.65+o['tires']/10) if chunk == 0 else (0.65+o['tires']/10)*1.15
+                forward_speed *= min(0.99, 0.98 + (o['tires'] - o['accel']) * 0.032)
+                lateral_speed *= min(0.99, lateral_friction + o['damage']/1000)
+                o['vel_x'] = (dx * forward_speed) + (-dy * lateral_speed)
+                o['vel_y'] = (dy * forward_speed) + (dx * lateral_speed)
+                tile_x = int(o['x']//tile)
+                tile_y = int(o['y']//tile)
+                next_tile_x = int((o['x']+o['vel_x']+dx)//tile)
+                next_tile_y = int((o['y']+o['vel_y']+dy)//tile)
+                if 0 <= tile_y < len(grid) and 0 <= next_tile_x < len(grid[0]):
+                    next_chunk_x = grid[tile_y][next_tile_x]
+                else:
+                    next_chunk_x = 1
+                if 0 <= next_tile_y < len(grid) and 0 <= tile_x < len(grid[0]):
+                    next_chunk_y = grid[next_tile_y][tile_x]
+                else:
+                    next_chunk_y = 1
+                if next_chunk_x not in (1, 2):
+                    o['x'] += o['vel_x']
+                else:
+                    o['vel_x'] *= -0.4
+                    o['damage'] += current_speed
+                if next_chunk_y not in (1, 2):
+                    o['y'] += o['vel_y']
+                else:
+                    o['vel_y'] *= -0.4
+                    o['damage'] += current_speed   
+                if abs(o['x'] - cp_x) < 1.5 * tile and abs(o['y'] - cp_y) < 1.5 * tile:
+                    o['checkpoints'] = (o['checkpoints'] + 1) % len(grid_c)
+                    o['variance'] = random.uniform(-0.1, 0.1)
+                    o['checkpoint_time'] = py.time.get_ticks()
+                chunk = grid[int(o['y']//tile)][int(o['x']//tile)]  
+                if chunk == 4:
+                    if not o['on_finish'] and o['checkpoints'] == 0:
+                        if o['bestlap'] == 'n' or o['etime'] < o['bestlap']:
+                            o['bestlap'] = o['etime']
+                            o['opp_text'] = font.render(f"{o['job']}: {o['bestlap']//60000}:{(o['bestlap'] % 60000)/1000}", True, white)
+                        o['stime'] = py.time.get_ticks()
+                        o['on_finish'] = True
+                        o['laps'] += 1
+                elif chunk != 4:
+                    o['on_finish'] = False           
+        
     screen.blit(p1_screen, (0, 0))
     screen.blit(p2_screen, (width - p_screen_width, 0))
     py.draw.rect(screen, black, (500, 0, width - 2 * p_screen_width, height))
@@ -1410,7 +1411,7 @@ while run:
         elif sess == 'quali':
             if sess_time <= 0:
                 sess_time = 0
-                for i in range(3):
+                for i in range(lb_length):
                     finish_order.append(ordered_laps[i])
                 gamestate_1, gamestate_2 = 'quali_end', 'quali_end'
             else:
@@ -1502,7 +1503,7 @@ while run:
             for index, (car, _) in enumerate(ordered_laps):
                 y_pos = 90 + (index * 30)
                 screen.blit(lap_surfaces[car], (p_screen_width + 10, y_pos))
-            if len(finish_order) >= 3:
+            if len(finish_order) >= lb_length:
                 reset_game()
                 gamestate_1, gamestate_2 = 'race_end', 'race_end'
         screen.blit(controls_text3, (p_screen_width + 10, height - 40))
@@ -1512,16 +1513,17 @@ while run:
             screen.blit(sess_text1, (p_screen_width + 10, 40))        
     if gamestate_1 in ('race_end', 'quali_end'):
         finish_text = font.render("Results:", True, white)
-        finish_text1 = font.render(f"1st: {finish_order[0]}", True, white)
-        finish_text2 = font.render(f"2nd: {finish_order[1]}", True, white)
-        finish_text3 = font.render(f"3rd: {finish_order[2]}", True, white)
-        finish_text = font.render("To continue: 'Enter'", True, white)
+        finish_surf = []
+        for i in range(lb_length):
+            finish_text1 = font.render(f"{i+1}: {finish_order[i]}", True, white)
+            finish_surf.append(finish_text1)
+        finish_text_1 = font.render("To continue: 'Enter'", True, white)
         if keys[py.K_RETURN]:
             reset_game()
         screen.blit(finish_text, (p_screen_width + 10, 90))
-        screen.blit(finish_text1, (p_screen_width + 10, 120))
-        screen.blit(finish_text2, (p_screen_width + 10, 150))
-        screen.blit(finish_text3, (p_screen_width + 10, 180))
+        for i in range(len(finish_surf)):
+            screen.blit(finish_surf[i], (p_screen_width + 10, 120 + 30 * i))
+        screen.blit(finish_text_1, (p_screen_width + 10, 150 + len(finish_surf) * 30))
     dt = min(clock.tick(60) / 1000, 0.05)
     py.display.update()
 
