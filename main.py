@@ -279,6 +279,7 @@ p1_damage = 0
 p1_best_lap = 'n'
 p1_laps = 0
 p1_on_finish = False
+p1_last_text = ""
 
 p2_aero_set = 8
 p2_speed_aero = 1
@@ -297,6 +298,7 @@ p2_damage = 0
 p2_best_lap = 'n'
 p2_laps = 0
 p2_on_finish = False
+p2_last_text = ""
 
 gamestate_1 = 'session'
 gamestate_2 = 'session'
@@ -1450,15 +1452,15 @@ while run:
                 'p2': p2_best_lap if p2_best_lap != 'n' else float("inf"),
             }
             if p1_best_lap != 'n':
-                if p1_damage >= 100:
-                    best_lap1 = font.render(f"P1: {p1_best_lap//60000}:{(p1_best_lap % 60000) / 1000} (DNF)", True, white)
-                else:
-                    best_lap1 = font.render(f"P1: {p1_best_lap//60000}:{(p1_best_lap % 60000) / 1000}", True, white)
+                new_text = f"P1: {p1_best_lap//60000}:{(p1_best_lap % 60000) / 1000}" + (" (DNF)" if p1_damage >= 100 else "")
+                if p1_last_text != new_text:
+                    p1_last_text = new_text
+                    best_lap1 = font.render(new_text, True, white)
             if p2_best_lap != 'n':
-                if p2_damage >= 100:
-                    best_lap2 = font.render(f"P2: {p2_best_lap//60000}:{(p2_best_lap % 60000) / 1000} (DNF)", True, white)
-                else:
-                    best_lap2 = font.render(f"P2: {p2_best_lap//60000}:{(p2_best_lap % 60000) / 1000}", True, white)
+                new_text = f"P2: {p2_best_lap//60000}:{(p2_best_lap % 60000) / 1000}" + (" (DNF)" if p2_damage >= 100 else "")
+                if p2_last_text != new_text:
+                    p2_last_text = new_text
+                    best_lap2 = font.render(new_text, True, white)
             for o in objects:
                 if 'Opp' in o['job']:
                     laps[o['job']] = o['bestlap'] if o['bestlap'] != 'n' else float("inf")
@@ -1501,18 +1503,23 @@ while run:
                 'p1': p1_checkpoint_time,
                 'p2': p2_checkpoint_time,
             }
+            
+            new_text = f"P1: Lap {p1_laps}" + (" (DNF)" if p1_damage >= 100 else "")
+            if p1_last_text != new_text:
+                p1_last_text = new_text
+                best_lap1 = font.render(new_text, True, white)
             if p1_damage >= 100:
-                best_lap1 = font.render(f"P1: Lap {p1_laps} (DNF)", True, white)
                 if 'p1 (DNF)' not in dnf_order and 'p1 (DNF)' not in finish_order:
                     dnf_order.insert(0, 'p1 (DNF)')
-            else:
-                best_lap1 = font.render(f"P1: Lap {p1_laps}", True, white)
+            
+            new_text = f"P2: Lap {p2_laps}" + (" (DNF)" if p2_damage >= 100 else "")
+            if p2_last_text != new_text:
+                p2_last_text = new_text
+                best_lap2 = font.render(new_text, True, white)
             if p2_damage >= 100:
-                best_lap2 = font.render(f"P2: Lap {p2_laps} (DNF)", True, white)
                 if 'p2 (DNF)' not in dnf_order and 'p2 (DNF)' not in finish_order:
                     dnf_order.insert(0, 'p2 (DNF)')
-            else:
-                best_lap2 = font.render(f"P2: Lap {p2_laps}", True, white)
+            
             for o in objects:
                 if 'Opp' in o['job']:
                     laps[o['job']] = o['laps']
