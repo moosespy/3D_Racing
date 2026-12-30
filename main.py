@@ -843,6 +843,7 @@ def reset_game():
     p1_damage, p2_damage = 0, 0
     p1_vel_x, p1_vel_y, p2_vel_x, p2_vel_y = 0, 0, 0, 0
     finish_order = []
+    dnf_order = []
     p1_checkpoints, p2_checkpoints = [0], [0]
     best_lap1 = font.render("P1: No time set", True, white)
     best_lap2 = font.render("P2: No time set", True, white)
@@ -928,14 +929,15 @@ while run:
             gamestate_1 = 'menu'
             gamestate_2 = 'menu'
             sess = 'quali'
-            sess_length = 10000
+            sess_length = 180000
             finish_order = []
         elif keys[py.K_3]:
             gamestate_1 = 'menu'
             gamestate_2 = 'menu'
             sess = 'race'
-            sess_length = 2
+            sess_length = 5
             finish_order = []
+            dnf_order = []
         p1_screen.blit(ses_text, (10, 10))
         p1_screen.blit(ses_text1, (10, 40))
         p1_screen.blit(ses_text2, (10, 70))
@@ -1473,10 +1475,14 @@ while run:
             }
             if p1_damage >= 100:
                 best_lap1 = font.render(f"P1: Lap {p1_laps} (DNF)", True, white)
+                if 'p1 (DNF)' not in dnf_order and 'p1 (DNF)' not in finish_order:
+                    dnf_order.insert(0, 'p1 (DNF)')
             else:
                 best_lap1 = font.render(f"P1: Lap {p1_laps}", True, white)
             if p2_damage >= 100:
                 best_lap2 = font.render(f"P2: Lap {p2_laps} (DNF)", True, white)
+                if 'p2 (DNF)' not in dnf_order and 'p2 (DNF)' not in finish_order:
+                    dnf_order.insert(0, 'p2 (DNF)')
             else:
                 best_lap2 = font.render(f"P2: Lap {p2_laps}", True, white)
             for o in objects:
@@ -1486,11 +1492,13 @@ while run:
                     checkpoint_times[o['job']] = o['checkpoint_time']
                     if o['damage'] >= 100:
                         o['opp_text'] = font.render(f"{o['job']}: Lap {o['laps']} (DNF)", True, white)
+                        if f'{o['job']} (DNF)' not in dnf_order and o['job'] not in finish_order:
+                            dnf_order.insert(0, f'{o['job']} (DNF)')
                     else:
                         o['opp_text'] = font.render(f"{o['job']}: Lap {o['laps']}", True, white)
             for racer, lap_count in laps.items():
                 if lap_count > sess_length:
-                    if racer not in finish_order:
+                    if racer not in finish_order and racer not in dnf_order:
                         finish_order.append(racer)
 
             ordered_laps = sorted(laps.items(), key=lambda item: (item[1], checkpoints.get(item[0], 0), -1 * checkpoint_times.get(item[0], 0)), reverse=True)
@@ -1503,7 +1511,8 @@ while run:
             for index, (car, _) in enumerate(ordered_laps):
                 y_pos = 90 + (index * 30)
                 screen.blit(lap_surfaces[car], (p_screen_width + 10, y_pos))
-            if len(finish_order) >= lb_length:
+            if len(finish_order) + len(dnf_order) >= lb_length:
+                finish_order.extend(dnf_order)
                 reset_game()
                 gamestate_1, gamestate_2 = 'race_end', 'race_end'
         screen.blit(controls_text3, (p_screen_width + 10, height - 40))
