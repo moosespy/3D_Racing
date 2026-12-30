@@ -1016,6 +1016,7 @@ while run:
                 o['variance'] = random.uniform(-0.1, 0.1)
         p1_screen.blit(menu_text, (10, 10))
     elif gamestate_1 == 'game_settings':
+        last_secs = -1
         settings_text1_1 = font.render(f"Current visual quality setting: {(vsmem + 6)/10}", True, black)
         settings_text2_1 = font.render(f"Current screen depth: {rd_setting}", True, black)
         menu_length = py.time.get_ticks() - menu_time
@@ -1461,11 +1462,10 @@ while run:
             for o in objects:
                 if 'Opp' in o['job']:
                     laps[o['job']] = o['bestlap'] if o['bestlap'] != 'n' else float("inf")
-                    if o['damage'] >= 100:
-                        if o['bestlap'] == 'n':
-                            o['opp_text'] = font.render(f"{o['job']}: No time set (DNF)", True, white)
-                        else:
-                            o['opp_text'] = font.render(f"{o['job']}: {o['bestlap']//60000}:{(o['bestlap'] % 60000)/1000} (DNF)", True, white)
+                    new_text = f"{o['job']}: " + (f"No time set" if o['bestlap'] == 'n' else f"{o['bestlap']//60000}:{(o['bestlap'] % 60000)/1000}") + (" (DNF)" if o['damage'] >= 100 else "")
+                    if o.get('last_text') != new_text:
+                        o['last_text'] = new_text
+                        o['opp_text'] = font.render(new_text, True, white)
             ordered_laps = sorted(laps, key=laps.get)
             lap_surfaces = {
                 'p1': best_lap1,
@@ -1518,12 +1518,13 @@ while run:
                     laps[o['job']] = o['laps']
                     checkpoints[o['job']] = o['checkpoints']
                     checkpoint_times[o['job']] = o['checkpoint_time']
+                    new_text = f"{o['job']}: Lap {o['laps']}" + (" (DNF)" if o['damage'] >= 100 else "")
                     if o['damage'] >= 100:
-                        o['opp_text'] = font.render(f"{o['job']}: Lap {o['laps']} (DNF)", True, white)
                         if f'{o['job']} (DNF)' not in dnf_order and o['job'] not in finish_order:
                             dnf_order.insert(0, f'{o['job']} (DNF)')
-                    else:
-                        o['opp_text'] = font.render(f"{o['job']}: Lap {o['laps']}", True, white)
+                    if o.get('last_text') != new_text:
+                        o['last_text'] = new_text
+                        o['opp_text'] = font.render(new_text, True, white)
             for racer, lap_count in laps.items():
                 if lap_count > sess_length:
                     if racer not in finish_order and racer not in dnf_order:
