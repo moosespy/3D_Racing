@@ -47,9 +47,18 @@ p2_color = [0, 128, 255]
 p2_dark = [0, 64, 128]
 opp_color = [128, 255, 128]
 opp_dark = [64, 128, 64]
+red = [255, 0, 0]
 sky = day_sky
 box = glass
 box_top = tire
+
+def draw_light(inner, outer):
+    surf = py.Surface((50, 50), py.SRCALPHA)
+    py.draw.circle(surf, inner, (25, 25), 25)
+    py.draw.circle(surf, outer, (25, 25), 25, width=2)
+    return surf
+
+start_light = draw_light(red, black)
 
 def draw_player_f(tire, body, dark, window, light):
     w, h = 64, 48
@@ -560,10 +569,10 @@ objects = [
         'speed': 1,
         'turn': 0.04,
         
-        'min_b_speed': 1.0,
-        'cp_angle': 60,
-        'n_cp_angle': 30,
-        'cp_b_dist': 4.0,
+        'min_b_speed': 4.0,
+        'cp_angle': 35,
+        'n_cp_angle': 70,
+        'cp_b_dist': 4.5,
 
         'damage': 0.0,
         'etime': 0.0,    #elapsed
@@ -726,6 +735,7 @@ def render_objects(screen, p_x, p_y, p_z, p_angle, px2, py2, color, objects, cam
                 if 0 <= ray_idx < len(wall_distances) and perp_dist < wall_distances[ray_idx]:
                     screen.blit(scaled_sprite, (px, draw_y), (stripe, 0, 1, sprite_h))
 def move_player(angle, speed, x, y, accel_set, vel_x, vel_y, turn, brakes, tires, damage, start_time, time, best_lap, on_finish, up, down, right, left, checkpoints, checkpoint_time, laps):
+    global sess
     dx = math.cos(angle) * speed
     dy = math.sin(angle) * speed
     right_x = -dy
@@ -750,8 +760,9 @@ def move_player(angle, speed, x, y, accel_set, vel_x, vel_y, turn, brakes, tires
         on_finish = False
     grip = 0.5 if chunk == 3 else 1.0
     if keys[up]:
-        vel_x += dx * accel * grip
-        vel_y += dy * accel * grip
+        if sess not in ('race_start',):
+            vel_x += dx * accel * grip
+            vel_y += dy * accel * grip
     elif keys[down]:
         if forward_speed > 0.1:
             vel_x -= dx * accel * grip * brakes/10
@@ -934,10 +945,12 @@ while run:
         elif keys[py.K_3]:
             gamestate_1 = 'menu'
             gamestate_2 = 'menu'
-            sess = 'race'
+            sess = 'race_start'
             sess_length = 5
             finish_order = []
             dnf_order = []
+            lights = 0
+            light_wait = random.randint(750, 3000)
         p1_screen.blit(ses_text, (10, 10))
         p1_screen.blit(ses_text1, (10, 40))
         p1_screen.blit(ses_text2, (10, 70))
@@ -988,8 +1001,7 @@ while run:
                     o['angle'] = p1_angle
         start_time1 = py.time.get_ticks()
         start_time2 = py.time.get_ticks()
-        if sess == 'quali':
-            sess_start_time = py.time.get_ticks()
+        sess_start_time = py.time.get_ticks()
         for o in objects:
             if 'Opp' in o['job']:
                 o['stime'] = py.time.get_ticks()
@@ -1316,7 +1328,7 @@ while run:
             o['x'] = p2_x
             o['y'] = p2_y
             o['z'] = p2_z
-        elif 'Opp' in o['job'] and gamestate_1 != 'game_settings' and gamestate_1 != 'menu' and gamestate_1 != 'session' and o['damage'] < 100:
+        elif 'Opp' in o['job'] and gamestate_1 not in ('session', 'game_settings', 'menu') and sess not in ('race_start',) and o['damage'] < 100:
             if not(o['laps'] > sess_length and sess == 'race'):
                 chunk = grid[int(o['y']//tile)][int(o['x']//tile)]
                 current_speed = math.hypot(o['vel_x'], o['vel_y'])
@@ -1403,9 +1415,7 @@ while run:
                         o['laps'] += 1
                 elif chunk != 4:
                     o['on_finish'] = False           
-        
-    screen.blit(p1_screen, (0, 0))
-    screen.blit(p2_screen, (width - p_screen_width, 0))
+
     py.draw.rect(screen, black, (500, 0, width - 2 * p_screen_width, height))
     if gamestate_1 != 'session':
         if sess == 'practice':
@@ -1424,10 +1434,10 @@ while run:
                 sess_text1 = font.render("Game paused", True, white)
             else:
                 sess_text1 = font.render(f"{sess_time//60000}:{int((sess_time % 60000)/1000):02d}", True, white)
-        elif sess == 'race':
+        elif sess in ('race', 'race_start'):
             sess_text = big_font.render("Race", True, white)
     if gamestate_1 not in ('session', 'menu', 'race_end', 'quali_end', 'game_settings'):
-        if sess != 'race':
+        if sess in ('practice', 'quali'):
             laps = {
                 'p1': p1_best_lap if p1_best_lap != 'n' else float("inf"),
                 'p2': p2_best_lap if p2_best_lap != 'n' else float("inf"),
@@ -1460,7 +1470,19 @@ while run:
             for index, car in enumerate(ordered_laps):
                 y_pos = 90 + (index * 30)
                 screen.blit(lap_surfaces[car], (p_screen_width + 10, y_pos))
-        else:
+        elif sess == 'race_start':
+            start_time1 = py.time.get_ticks()
+            start_time2 = py.time.get_ticks()
+            if lights < 5 and (py.time.get_ticks() - sess_start_time) >= 1000:
+                lights += 1
+                sess_start_time = py.time.get_ticks()
+            for i in range(lights):
+                p1_screen.blit(start_light, (50 + i * 75, 50))
+                p2_screen.blit(start_light, (50 + i * 75, 50))
+            if lights == 5 and (py.time.get_ticks() - sess_start_time) >= light_wait:
+                sess = 'race'
+                
+        elif sess == 'race':
             laps = {
                 'p1': p1_laps,
                 'p2': p2_laps
@@ -1533,6 +1555,10 @@ while run:
         for i in range(len(finish_surf)):
             screen.blit(finish_surf[i], (p_screen_width + 10, 120 + 30 * i))
         screen.blit(finish_text_1, (p_screen_width + 10, 150 + len(finish_surf) * 30))
+        
+    screen.blit(p1_screen, (0, 0))
+    screen.blit(p2_screen, (width - p_screen_width, 0))
+    
     dt = min(clock.tick(60) / 1000, 0.05)
     py.display.update()
 
