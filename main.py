@@ -309,7 +309,7 @@ objects = [
         'z': p1_z,
         'angle': p1_angle,
         'job': 'P1',
-        'sprites': [player_f, player_fl, player_l, player_bl, player_b, player_br, player_r, player_fr]
+        'sprites': [player_f, player_fr, player_r, player_br, player_b, player_bl, player_l, player_fl]
     },
     {
         'x': p2_x,
@@ -317,7 +317,7 @@ objects = [
         'z': p2_z,
         'angle': p2_angle,
         'job': 'P2',
-        'sprites': [player_f2, player_fl2, player_l2, player_bl2, player_b2, player_br2, player_r2, player_fr2]
+        'sprites': [player_f2, player_fr2, player_r2, player_br2, player_b2, player_bl2, player_l2, player_fl2]
     },
     {
         'job': 'Opp1',
@@ -703,16 +703,15 @@ def render_objects(screen, p_x, p_y, p_z, p_angle, px2, py2, color, objects, cam
         
         if sprite_w <= 0 or sprite_h <= 0:
             continue
-        if o['job'] != 'P1' and o['job'] != 'P2':
-            num_angles = len(o['sprites'])
-            view_angle = math.atan2(-dy, -dx)
-            rel_angle = (view_angle - o['angle']) % (2 * math.pi)
-            slice_size = (2 * math.pi) / num_angles
-            sprite_idx = int((rel_angle + slice_size / 2) % (2 * math.pi) / slice_size)
-            chosen_sprite = o['sprites'][sprite_idx]
-        elif camera == 'behind':
+        num_angles = len(o['sprites'])
+        view_angle = math.atan2(-dy, -dx)
+        rel_angle = (view_angle - o['angle']) % (2 * math.pi)
+        slice_size = (2 * math.pi) / num_angles
+        sprite_idx = int((rel_angle + slice_size / 2) % (2 * math.pi) / slice_size)
+        chosen_sprite = o['sprites'][sprite_idx]
+        if camera == 'behind':
             chosen_sprite = o['sprites'][4]
-        else:
+        elif camera == 'front':
             chosen_sprite = o['sprites'][0]
         scaled_sprite = py.transform.scale(chosen_sprite, (sprite_w, sprite_h))
         floor_y = height//2 + proj_height / 2
@@ -1047,8 +1046,8 @@ while run:
             time_text1 = font.render(f"You crashed", True, black)
             damage_text1 = font.render("Car too damaged to continue.", True, black)
             if sess == 'practice':
-                damage_text1_1 = med_font.render("Press '1' to restart with 0 damage.", True, black)
-                if keys[py.K_1]:
+                damage_text1_1 = med_font.render("Press 'q' to restart with 0 damage.", True, black)
+                if keys[py.K_q]:
                     p1_damage = 0
                     p1_vel_x, p1_vel_y = 0, 0
                     p1_x, p1_y, p1_angle = start_x, start_y, start_angle
@@ -1184,8 +1183,8 @@ while run:
             time_text2 = font.render(f"You crashed", True, black)
             damage_text2 = font.render("Car too damaged to continue.", True, black)
             if sess == 'practice':
-                damage_text2_1 = med_font.render("Press '0' to restart with 0 damage.", True, black)
-                if keys[py.K_0]:
+                damage_text2_1 = med_font.render("Press 'p' to restart with 0 damage.", True, black)
+                if keys[py.K_p]:
                     p2_damage = 0
                     p2_vel_x, p2_vel_y = 0, 0
                     p2_x, p2_y, p2_angle = start_x, start_y, start_angle
