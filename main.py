@@ -600,6 +600,12 @@ def raycast(screen, p_angle, p_x, p_y):
     wall_distances = []
     start_angle = p_angle - fov / 2
     draw_queue = []
+    
+    grid_h = len(grid)
+    grid_w = len(grid[0])
+    max_depth = int(raycast_depth)
+    inv_tile = 1.0 / tile
+
     for ray in range(num_rays):
         angle = start_angle + ray * delta_angle
         sin_a = math.sin(angle)
@@ -608,12 +614,11 @@ def raycast(screen, p_angle, p_x, p_y):
         cos_diff = math.cos(p_angle - angle)
         last_floor_y = height
         last_col, last_row = -1, -1
-        for depth in range(1, int(raycast_depth), vsmem):
-            target_x = p_x + depth * cos_a
-            target_y = p_y + depth * sin_a
-            col = int(target_x // tile)
-            row = int(target_y // tile)
-            if not (0 <= row < len(grid) and 0 <= col < len(grid[0])):
+        rs = ray * scale
+        for depth in range(1, max_depth, vsmem):
+            col = int((p_x + depth * cos_a) * inv_tile)
+            row = int((p_y + depth * sin_a) * inv_tile)
+            if not (0 <= row < grid_h and 0 <= col < grid_w):
                 break
             cell = grid[row][col]
             if last_col != col or last_row != row:
@@ -641,7 +646,7 @@ def raycast(screen, p_angle, p_x, p_y):
                         int(max(f_color2[2] - (cdepth/color_adjust), 0))
                     )
                 rect = (
-                    ray * scale,
+                    rs,
                     surface_y, 
                     scale + 1, 
                     last_floor_y - surface_y
@@ -658,7 +663,7 @@ def raycast(screen, p_angle, p_x, p_y):
                     int(max(wall[2] - (cdepth/color_adjust), 0))
                 )
                 rect = (
-                    ray * scale, 
+                    rs, 
                     int((height - proj_height) // 2), 
                     scale + 1, 
                     proj_height
@@ -673,7 +678,7 @@ def raycast(screen, p_angle, p_x, p_y):
                     int(max(glass[2] - (cdepth/color_adjust), 0))
                 )
                 rect = (
-                    ray * scale, 
+                    rs, 
                     int((height - proj_height) // 2), 
                     scale + 1, 
                     proj_height
@@ -688,7 +693,9 @@ def raycast(screen, p_angle, p_x, p_y):
         wall_distances.append(wall_distance)
     return wall_distances
 def render_objects(screen, p_x, p_y, p_z, p_angle, px2, py2, color, objects, camera, wall_distances):
+    scr_w = screen.get_width()
     visible_objects = []
+    num_w_dists = len(wall_distances)
     for o in objects:
         dx = o['x'] - p_x
         dy = o['y'] - p_y
@@ -704,9 +711,9 @@ def render_objects(screen, p_x, p_y, p_z, p_angle, px2, py2, color, objects, cam
         
         if abs(angle_diff) > (fov / 2) + 0.3:
             continue
-
-        screen_x = (0.5 + math.tan(angle_diff) / (2*math.tan(fov/2))) * screen.get_width()
-        screen_x = ((angle_diff + (fov / 2)) / fov) * screen.get_width()
+            
+        screen_x = (0.5 + math.tan(angle_diff) / (2*math.tan(fov/2))) * scr_w
+        screen_x = ((angle_diff + (fov / 2)) / fov) * scr_w
         perp_dist = dist * math.cos(angle_diff)
         proj_height = proj_coeff / (perp_dist + 0.0001)
         z_offset = proj_height * (p_z - o['z'])
@@ -730,12 +737,28 @@ def render_objects(screen, p_x, p_y, p_z, p_angle, px2, py2, color, objects, cam
         draw_x = int(screen_x - sprite_w / 2)
         draw_y = int(floor_y - sprite_h + z_offset)
 
-        for stripe in range(sprite_w):
-            px = draw_x + stripe
-            if 0 <= px < screen.get_width():
-                ray_idx = int(num_rays * px / screen.get_width())
-                if 0 <= ray_idx < len(wall_distances) and perp_dist < wall_distances[ray_idx]:
-                    screen.blit(scaled_sprite, (px, draw_y), (stripe, 0, 1, sprite_h))
+        left_draw_x = max(0, draw_x)
+        right_draw_x = min(scr_w, draw_x + sprite_w - 1)
+        if left_draw_x >= scr_w or right_draw_x < 0:
+            continue
+
+        left_ray = int(num_rays * left_draw_x / scr_w)
+        right_ray = int(num_rays * right_draw_x / scr_w)
+        mid_ray = ((left_ray + right_ray) // 2)
+
+        left_vis = (0 <= left_ray < num_w_dists and perp_dist < wall_distances[left_ray])
+        mid_vis = (0 <= mid_ray < num_w_dists and perp_dist < wall_distances[mid_ray])
+        right_vis = (0 <= right_ray < num_w_dists and perp_dist < wall_distances[right_ray])
+        
+        if left_vis and right_vis and mid_vis:
+            screen.blit(scaled_sprite, (draw_x, draw_y))
+        elif left_vis or right_vis or mid_vis:
+            for stripe in range(sprite_w):
+                px = draw_x + stripe
+                if 0 <= px < scr_w:
+                    ray_idx = int(num_rays * px / scr_w)
+                    if 0 <= ray_idx < len(wall_distances) and perp_dist < wall_distances[ray_idx]:
+                        screen.blit(scaled_sprite, (px, draw_y), (stripe, 0, 1, sprite_h))
 def move_player(angle, speed, x, y, accel_set, vel_x, vel_y, turn, brakes, tires, damage, start_time, time, best_lap, on_finish, up, down, right, left, checkpoints, checkpoint_time, laps):
     global sess
     dx = math.cos(angle) * speed
