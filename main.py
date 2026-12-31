@@ -917,10 +917,10 @@ controls_text2 = med_font.render("Move: arrows | Setup: n | Camera: 8, 9, 0", Tr
 controls_text3 = med_font.render("Pause Game / Menu: space", True, white)
 menu_text = font.render("Choose a track: 4, 5, 6", True, black)
 settings_text = font.render("Press 'm' to go to the main menu.", True, black)
-settings_text1 = font.render("To edit visual quality settings, press 1-7.", True, black)
-settings_text2 = font.render("To edit screen depth, press 8-0.", True, black)
-settings_text3 = font.render("To edit p1 color, press 'c'", True, black)
-settings_text4 = font.render("To edit p2 color, press 'n'", True, black)
+settings_text1 = med_font.render("To edit visual quality settings, press 1-7.", True, black)
+settings_text2 = med_font.render("To edit screen depth, press 8-0.", True, black)
+settings_text3 = med_font.render("To edit p1 color, press 'c'", True, black)
+settings_text4 = med_font.render("To edit p2 color, press 'n'", True, black)
 settings_text5 = font.render("Press 'space' to exit settings", True, black)
 ses_text = font.render("Pick session (practice/qualifying/race).", True, black)
 ses_text1 = font.render("Practice: 1", True, black)
@@ -1106,8 +1106,8 @@ while run:
         p1_screen.blit(menu_text, (10, 10))
     elif gamestate_1 == 'game_settings':
         last_secs = -1
-        settings_text1_1 = font.render(f"Current visual quality setting: {(vsmem + 6)/10}", True, black)
-        settings_text2_1 = font.render(f"Current screen depth: {rd_setting}", True, black)
+        settings_text1_1 = med_font.render(f"Current visual quality setting: {(vsmem + 6)/10}", True, black)
+        settings_text2_1 = med_font.render(f"Current screen depth: {rd_setting}", True, black)
         menu_length = py.time.get_ticks() - menu_time
         if keys[py.K_1]:
             vsmem = 4
@@ -1139,13 +1139,13 @@ while run:
         elif keys[py.K_n]:
             gamestate_1 = 'gs2'
         p1_screen.blit(settings_text, (10, 10))
-        p1_screen.blit(settings_text1, (10, 50))
-        p1_screen.blit(settings_text1_1, (10, 80))
-        p1_screen.blit(settings_text2, (10, 120))
-        p1_screen.blit(settings_text2_1, (10, 150))
-        p1_screen.blit(settings_text3, (10, 190))
-        p1_screen.blit(settings_text4, (10, 220))
-        p1_screen.blit(settings_text5, (10, 250))
+        p1_screen.blit(settings_text1, (10, 40))
+        p1_screen.blit(settings_text1_1, (10, 60))
+        p1_screen.blit(settings_text2, (10, 80))
+        p1_screen.blit(settings_text2_1, (10, 100))
+        p1_screen.blit(settings_text3, (10, 120))
+        p1_screen.blit(settings_text4, (10, 140))
+        p1_screen.blit(settings_text5, (10, 170))
     elif gamestate_1 == 'gs1':
         gs1_text1 = font.render("Press 1-3 to edit p1 red", True, black)
         gs1_text2 = font.render("Press 4-6 to edit p1 green", True, black)
