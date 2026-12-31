@@ -280,6 +280,7 @@ p1_best_lap = 'n'
 p1_laps = 0
 p1_on_finish = False
 p1_last_text = ""
+last_d1 = -1
 
 p2_aero_set = 8
 p2_speed_aero = 1
@@ -299,6 +300,7 @@ p2_best_lap = 'n'
 p2_laps = 0
 p2_on_finish = False
 p2_last_text = ""
+last_d2 = -1
 
 gamestate_1 = 'session'
 gamestate_2 = 'session'
@@ -711,7 +713,7 @@ def render_objects(screen, p_x, p_y, p_z, p_angle, px2, py2, color, objects, cam
         
         if abs(angle_diff) > (fov / 2) + 0.3:
             continue
-            
+
         screen_x = (0.5 + math.tan(angle_diff) / (2*math.tan(fov/2))) * scr_w
         screen_x = ((angle_diff + (fov / 2)) / fov) * scr_w
         perp_dist = dist * math.cos(angle_diff)
@@ -902,6 +904,7 @@ damage_text2_1 = med_font.render("100 damage: undrivable car.", True, black)
 controls_text1 = med_font.render("Move: wasd | Setup: c | Camera: 1, 2, 3", True, black)
 controls_text2 = med_font.render("Move: arrows | Setup: n | Camera: 8, 9, 0", True, black)
 controls_text3 = med_font.render("Pause Game / Menu: space", True, white)
+menu_text = font.render("Choose a track: 4, 5, 6", True, black)
 settings_text = font.render("Press 'm' to go to the main menu.", True, black)
 settings_text1 = font.render("To edit visual quality settings, press 1-7.", True, black)
 settings_text2 = font.render("To edit screen depth, press 8-0.", True, black)
@@ -912,6 +915,43 @@ ses_text2 = font.render("Qualifying: 2", True, black)
 ses_text3 = font.render("Race: 3", True, black)
 finish_text = font.render("Results:", True, white)
 finish_text_1 = font.render("To continue: 'Enter'", True, white)
+
+setup_text1 = font.render("Press 'v' to exit car setup.", True, black)
+setup_text1_1 = font.render("Press 'q' to enter aero settings.", True, black)
+setup_text1_2 = font.render("Press 'w' to enter brake settings.", True, black)
+setup_text1_3 = font.render("Press 'e' to enter tire settings.", True, black)
+setup_text1_4 = font.render("Press 'r' to enter gear settings.", True, black)
+setup_text2 = font.render("Press 'b' to exit car setup.", True, black)
+setup_text2_1 = font.render("Press 'y' to enter aero settings.", True, black)
+setup_text2_2 = font.render("Press 'u' to enter brake settings.", True, black)
+setup_text2_3 = font.render("Press 'i' to enter tire settings.", True, black)
+setup_text2_4 = font.render("Press 'o' to enter gear settings.", True, black)
+
+aero_text1 = font.render("Press 'a' to exit aero settings.", True, black)
+aero_text1_1 = med_font.render("Higher numbers: higher drag & downforce.", True, black)
+aero_text1_2 = font.render("Aero Settings: 1, 2, 3, 4, 5", True, black)
+brakes_text1 = font.render("Press 's' to exit brake settings.", True, black)
+brakes_text1_1 = med_font.render("Higher numbers: harder braking, higher oversteer.", True, black)
+brakes_text1_2 = font.render("Brake Settings: 1, 2, 3, 4, 5", True, black)
+tires_text1 = font.render("Press 'd' to exit tire settings.", True, black)
+tires_text1_1 = med_font.render("Higher numbers: less grippy, higher drifting.", True, black)
+tires_text1_2 = font.render("Tire Settings: 1, 2, 3", True, black)
+gears_text1 = font.render("Press 'f' to exit gear settings.", True, black)
+gears_text1_1 = med_font.render("Higher numbers: Slow accel, high top speed.", True, black)
+gears_text1_2 = font.render("Gear settings: 1, 2, 3", True, black)
+
+aero_text2 = font.render("Press 'h' to exit aero settings.", True, black)
+aero_text2_1 = med_font.render("Higher numbers: higher drag & downforce.", True, black)
+aero_text2_2 = font.render("Aero Settings: 6, 7, 8, 9, 0", True, black)
+brakes_text2 = font.render("Press 'j' to exit brake settings.", True, black)
+brakes_text2_1 = med_font.render("Higher numbers: harder braking, higher oversteer.", True, black)
+brakes_text2_2 = font.render("Brakes Settings: 6, 7, 8, 9, 0", True, black)
+tires_text2 = font.render("Press 'k' to exit tire settings.", True, black)
+tires_text2_1 = med_font.render("Higher numbers: less grippy, higher drifting.", True, black)
+tires_text2_2 = font.render("Tire Settings: 6, 7, 8", True, black)
+gears_text2 = font.render("Press 'l' to exit gear settings.", True, black)
+gears_text2_1 = med_font.render("Higher numbers: Slow accel, high top speed.", True, black)
+gears_text2_2 = font.render("Gear settings: 6, 7, 8", True, black)
 
 last_secs = -1
 sess_text1 = font.render("0.00", True, white)
@@ -989,7 +1029,6 @@ while run:
         p1_screen.blit(ses_text2, (10, 70))
         p1_screen.blit(ses_text3, (10, 100))
     if gamestate_1 == 'menu':
-        menu_text = font.render("Choose a track: 4, 5, 6", True, black)
         if keys[py.K_4]:
             grid = grids[0]
             grid_c = grid_cs[0]
@@ -1089,7 +1128,9 @@ while run:
             camera1, camera1_x, camera1_y, camera1_z, camera1_angle = camera(p1_x, p1_y, p1_z, p1_dx, p1_dy, camera1, p1_angle, py.K_1, py.K_2, py.K_3)
             if keys[py.K_c]:
                 gamestate_1 = 'setup'
-            damage_text1 = font.render(f"Damage: {round(p1_damage, 2)}", True, black)
+            if last_d1 != p1_damage:
+                last_d1 = p1_damage
+                damage_text1 = font.render(f"Damage: {round(p1_damage, 2)}", True, black)
         else:
             time_text1 = font.render(f"You crashed", True, black)
             damage_text1 = font.render("Car too damaged to continue.", True, black)
@@ -1107,11 +1148,6 @@ while run:
         p1_screen.blit(damage_text1_1, (10, height - 70))
         p1_screen.blit(controls_text1, (50, height - 40))
     elif gamestate_1 == 'setup':
-        setup_text1 = font.render("Press 'v' to exit car setup.", True, black)
-        setup_text1_1 = font.render("Press 'q' to enter aero settings.", True, black)
-        setup_text1_2 = font.render("Press 'w' to enter brake settings.", True, black)
-        setup_text1_3 = font.render("Press 'e' to enter tire settings.", True, black)
-        setup_text1_4 = font.render("Press 'r' to enter gear settings.", True, black)
         if keys[py.K_q]:
             gamestate_1 = 'aero'
         elif keys[py.K_w]:
@@ -1128,9 +1164,6 @@ while run:
         p1_screen.blit(setup_text1_3, (10, 100))
         p1_screen.blit(setup_text1_4, (10, 130))
     elif gamestate_1 == 'aero':
-        aero_text1 = font.render("Press 'a' to exit aero settings.", True, black)
-        aero_text1_1 = med_font.render("Higher numbers: higher drag & downforce.", True, black)
-        aero_text1_2 = font.render("Aero Settings: 1, 2, 3, 4, 5", True, black)
         aero_text1_3 = font.render(f"Current setting: {p1_aero_set}", True, black)
         if keys[py.K_1]:
             p1_turn_aero = 0.03
@@ -1159,9 +1192,6 @@ while run:
         p1_screen.blit(aero_text1_2, (10, 70))
         p1_screen.blit(aero_text1_3, (10, 100))
     elif gamestate_1 == 'brakes':
-        brakes_text1 = font.render("Press 's' to exit brake settings.", True, black)
-        brakes_text1_1 = med_font.render("Higher numbers: harder braking, higher oversteer.", True, black)
-        brakes_text1_2 = font.render("Brake Settings: 1, 2, 3, 4, 5", True, black)
         brakes_text1_3 = font.render(f"Current setting: {p1_brakes}", True, black)    
         if keys[py.K_1]:
             p1_brakes = 1
@@ -1180,9 +1210,6 @@ while run:
         p1_screen.blit(brakes_text1_2, (10, 70))
         p1_screen.blit(brakes_text1_3, (10, 100))
     elif gamestate_1 == 'tires':
-        tires_text1 = font.render("Press 'd' to exit tire settings.", True, black)
-        tires_text1_1 = med_font.render("Higher numbers: less grippy, higher drifting.", True, black)
-        tires_text1_2 = font.render("Tire Settings: 1, 2, 3", True, black)
         tires_text1_3 = font.render(f"Current setting: {p1_tires}", True, black)    
         if keys[py.K_1]:
             p1_tires = 1
@@ -1197,9 +1224,6 @@ while run:
         p1_screen.blit(tires_text1_2, (10, 70))
         p1_screen.blit(tires_text1_3, (10, 100))
     elif gamestate_1 == 'gears':
-        gears_text1 = font.render("Press 'f' to exit gear settings.", True, black)
-        gears_text1_1 = med_font.render("Higher numbers: Slow accel, high top speed.", True, black)
-        gears_text1_2 = font.render("Gear settings: 1, 2, 3", True, black)
         gears_text1_3 = font.render(f"Current setting: {p1_accel}", True, black)    
         if keys[py.K_1]:
             p1_accel = 1.0
@@ -1224,7 +1248,9 @@ while run:
                 time_text2 = font.render(f"Time:{minutes2:2}:{seconds2:2}", True, black)
                 p2_x, p2_y, p2_angle, p2_vel_x, p2_vel_y, p2_damage, start_time2, p2_best_lap, p2_on_finish, p2_dx, p2_dy, p2_checkpoints, p2_checkpoint_time, p2_laps = move_player(p2_angle, p2_speed, p2_x, p2_y, p2_accel, p2_vel_x, p2_vel_y, p2_turn, p2_brakes, p2_tires, p2_damage, start_time2, elapsed_time2, p2_best_lap, p2_on_finish, py.K_UP, py.K_DOWN, py.K_RIGHT, py.K_LEFT, p2_checkpoints, p2_checkpoint_time, p2_laps)
             camera2, camera2_x, camera2_y, camera2_z, camera2_angle = camera(p2_x, p2_y, p2_z, p2_dx, p2_dy, camera2, p2_angle, py.K_8, py.K_9, py.K_0)
-            damage_text2 = font.render(f"Damage: {round(p2_damage, 2)}", True, black)
+            if last_d2 != p2_damage:
+                last_d2 = p2_damage
+                damage_text2 = font.render(f"Damage: {round(p2_damage, 2)}", True, black)
             if keys[py.K_n]:
                 gamestate_2 = 'setup'
         else:
@@ -1244,11 +1270,6 @@ while run:
         p2_screen.blit(damage_text2_1, (10, height - 70))
         p2_screen.blit(controls_text2, (50, height - 40))
     elif gamestate_2 == 'setup':
-        setup_text2 = font.render("Press 'b' to exit car setup.", True, black)
-        setup_text2_1 = font.render("Press 'y' to enter aero settings.", True, black)
-        setup_text2_2 = font.render("Press 'u' to enter brake settings.", True, black)
-        setup_text2_3 = font.render("Press 'i' to enter tire settings.", True, black)
-        setup_text2_4 = font.render("Press 'o' to enter gear settings.", True, black)
         if keys[py.K_y]:
             gamestate_2 = 'aero'
         elif keys[py.K_u]:
@@ -1265,9 +1286,6 @@ while run:
         p2_screen.blit(setup_text2_3, (10, 100))
         p2_screen.blit(setup_text2_4, (10, 130))
     elif gamestate_2 == 'aero':
-        aero_text2 = font.render("Press 'h' to exit aero settings.", True, black)
-        aero_text2_1 = med_font.render("Higher numbers: higher drag & downforce.", True, black)
-        aero_text2_2 = font.render("Aero Settings: 6, 7, 8, 9, 0", True, black)
         aero_text2_3 = font.render(f"Current setting: {p2_aero_set}", True, black)
         if keys[py.K_6]:
             p2_turn_aero = 0.03
@@ -1296,9 +1314,6 @@ while run:
         p2_screen.blit(aero_text2_2, (10, 70))
         p2_screen.blit(aero_text2_3, (10, 100))
     elif gamestate_2 == 'brakes':
-        brakes_text2 = font.render("Press 'j' to exit brake settings.", True, black)
-        brakes_text2_1 = med_font.render("Higher numbers: harder braking, higher oversteer.", True, black)
-        brakes_text2_2 = font.render("Brakes Settings: 6, 7, 8, 9, 0", True, black)
         brakes_text2_3 = font.render(f"Current setting: {p2_brakes+5 % 10}", True, black)    
         if keys[py.K_6]:
             p2_brakes = 1
@@ -1317,9 +1332,6 @@ while run:
         p2_screen.blit(brakes_text2_2, (10, 70))
         p2_screen.blit(brakes_text2_3, (10, 100))
     elif gamestate_2 == 'tires':
-        tires_text2 = font.render("Press 'k' to exit tire settings.", True, black)
-        tires_text2_1 = med_font.render("Higher numbers: less grippy, higher drifting.", True, black)
-        tires_text2_2 = font.render("Tire Settings: 6, 7, 8", True, black)
         tires_text2_3 = font.render(f"Current setting: {p2_tires+5 % 10}", True, black)    
         if keys[py.K_6]:
             p2_tires = 1
@@ -1334,9 +1346,6 @@ while run:
         p2_screen.blit(tires_text2_2, (10, 70))
         p2_screen.blit(tires_text2_3, (10, 100))
     elif gamestate_2 == 'gears':
-        gears_text2 = font.render("Press 'l' to exit gear settings.", True, black)
-        gears_text2_1 = med_font.render("Higher numbers: Slow accel, high top speed.", True, black)
-        gears_text2_2 = font.render("Gear settings: 6, 7, 8", True, black)
         gears_text2_3 = font.render(f"Current setting: {p2_accel+5 % 10}", True, black)    
         if keys[py.K_6]:
             p2_accel = 1.0
