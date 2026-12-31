@@ -1546,19 +1546,25 @@ while run:
                 'p2': p2_checkpoint_time,
             }
             
-            new_text = f"P1: Lap {p1_laps}" + (" (DNF)" if p1_damage >= 100 else "")
+            new_text = f"P1: Lap {p1_laps}" + (" (DNF)" if p1_damage >= 100 else " (DSQ)" if dsq1 == True else "")
             if p1_last_text != new_text:
                 p1_last_text = new_text
                 best_lap1 = font.render(new_text, True, white)
-            if p1_damage >= 100:
+            if dsq1:
+                if 'p1 (DSQ)' not in dnf_order and 'p1 (DSQ)' not in finish_order:
+                    dnf_order.append('p1 (DSQ)')
+            elif p1_damage >= 100:
                 if 'p1 (DNF)' not in dnf_order and 'p1 (DNF)' not in finish_order:
                     dnf_order.insert(0, 'p1 (DNF)')
             
-            new_text = f"P2: Lap {p2_laps}" + (" (DNF)" if p2_damage >= 100 else "")
+            new_text = f"P2: Lap {p2_laps}" + (" (DNF)" if p2_damage >= 100 else " (DSQ)" if dsq2 == True else "")
             if p2_last_text != new_text:
                 p2_last_text = new_text
                 best_lap2 = font.render(new_text, True, white)
-            if p2_damage >= 100:
+            if dsq2:
+                if 'p2 (DSQ)' not in dnf_order and 'p2 (DSQ)' not in finish_order:
+                    dnf_order.append('p2 (DSQ)')
+            elif p2_damage >= 100:
                 if 'p2 (DNF)' not in dnf_order and 'p2 (DNF)' not in finish_order:
                     dnf_order.insert(0, 'p2 (DNF)')
             
