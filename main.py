@@ -282,6 +282,7 @@ p1_on_finish = False
 p1_last_text = ""
 last_d1 = -1
 dsq1 = False
+react1 = ""
 
 p2_aero_set = 8
 p2_speed_aero = 1
@@ -303,6 +304,7 @@ p2_on_finish = False
 p2_last_text = ""
 last_d2 = -1
 dsq2 = False
+react2 = ""
 
 gamestate_1 = 'session'
 gamestate_2 = 'session'
@@ -763,8 +765,9 @@ def render_objects(screen, p_x, p_y, p_z, p_angle, px2, py2, color, objects, cam
                     ray_idx = int(num_rays * px / scr_w)
                     if 0 <= ray_idx < len(wall_distances) and perp_dist < wall_distances[ray_idx]:
                         screen.blit(scaled_sprite, (px, draw_y), (stripe, 0, 1, sprite_h))
-def move_player(angle, speed, x, y, accel_set, vel_x, vel_y, turn, brakes, tires, damage, start_time, time, best_lap, on_finish, up, down, right, left, checkpoints, checkpoint_time, laps, dsq):
+def move_player(angle, speed, x, y, accel_set, vel_x, vel_y, turn, brakes, tires, damage, start_time, time, best_lap, on_finish, up, down, right, left, checkpoints, checkpoint_time, laps, dsq, react):
     global sess
+    global racestart
     dx = math.cos(angle) * speed
     dy = math.sin(angle) * speed
     right_x = -dy
@@ -791,6 +794,8 @@ def move_player(angle, speed, x, y, accel_set, vel_x, vel_y, turn, brakes, tires
     if keys[up]:
         if sess in ('race_start',):
             dsq = True
+        elif react == "":
+            react = py.time.get_ticks() - racestart
         vel_x += dx * accel * grip
         vel_y += dy * accel * grip
     elif keys[down]:
@@ -829,7 +834,7 @@ def move_player(angle, speed, x, y, accel_set, vel_x, vel_y, turn, brakes, tires
     else:
         vel_y *= -0.4
         damage += current_speed
-    return x, y, angle, vel_x, vel_y, damage, start_time, best_lap, on_finish, dx, dy, checkpoints, checkpoint_time, laps, dsq
+    return x, y, angle, vel_x, vel_y, damage, start_time, best_lap, on_finish, dx, dy, checkpoints, checkpoint_time, laps, dsq, react
 def camera(p_x, p_y, p_z, dx, dy, camera, p_angle, cam_1, cam_2, cam_3):
     if keys[cam_1]:
         camera = 'exact'
@@ -877,12 +882,14 @@ def camera(p_x, p_y, p_z, dx, dy, camera, p_angle, cam_1, cam_2, cam_3):
     return camera, camera_x, camera_y, camera_z, camera_angle
 
 def reset_game():
-    global gamestate_1, gamestate_2, p1_best_lap, p2_best_lap, p1_laps, p2_laps, p1_damage, p2_damage, p1_checkpoints, p2_checkpoints, p1_vel_x, p1_vel_y, p2_vel_x, p2_vel_y, best_lap1, best_lap2, objects
+    global gamestate_1, gamestate_2, p1_best_lap, p2_best_lap, p1_laps, p2_laps, p1_damage, p2_damage, p1_checkpoints, p2_checkpoints, p1_vel_x, p1_vel_y, p2_vel_x, p2_vel_y, best_lap1, best_lap2, dsq1, dsq2, react1, react2, objects
     gamestate_1, gamestate_2 = 'session', 'session'
     p1_best_lap, p2_best_lap = 'n', 'n'
     p1_laps, p2_laps = 0, 0
     p1_damage, p2_damage = 0, 0
     p1_vel_x, p1_vel_y, p2_vel_x, p2_vel_y = 0, 0, 0, 0
+    dsq1, dsq2 = False, False
+    react1, react2 = "", ""
     finish_order = []
     dnf_order = []
     p1_checkpoints, p2_checkpoints = [0], [0]
@@ -1128,7 +1135,7 @@ while run:
                     time_text1 = font.render("You finished the race!", True, black)
                 else:
                     time_text1 = font.render(f"Time:{minutes1:2}:{seconds1:2}", True, black)
-                    p1_x, p1_y, p1_angle, p1_vel_x, p1_vel_y, p1_damage, start_time1, p1_best_lap, p1_on_finish, p1_dx, p1_dy, p1_checkpoints, p1_checkpoint_time, p1_laps, dsq1 = move_player(p1_angle, p1_speed, p1_x, p1_y, p1_accel, p1_vel_x, p1_vel_y, p1_turn, p1_brakes, p1_tires, p1_damage, start_time1, elapsed_time1, p1_best_lap, p1_on_finish, py.K_w, py.K_s, py.K_d, py.K_a, p1_checkpoints, p1_checkpoint_time, p1_laps, dsq1)
+                    p1_x, p1_y, p1_angle, p1_vel_x, p1_vel_y, p1_damage, start_time1, p1_best_lap, p1_on_finish, p1_dx, p1_dy, p1_checkpoints, p1_checkpoint_time, p1_laps, dsq1, react1 = move_player(p1_angle, p1_speed, p1_x, p1_y, p1_accel, p1_vel_x, p1_vel_y, p1_turn, p1_brakes, p1_tires, p1_damage, start_time1, elapsed_time1, p1_best_lap, p1_on_finish, py.K_w, py.K_s, py.K_d, py.K_a, p1_checkpoints, p1_checkpoint_time, p1_laps, dsq1, react1)
                 camera1, camera1_x, camera1_y, camera1_z, camera1_angle = camera(p1_x, p1_y, p1_z, p1_dx, p1_dy, camera1, p1_angle, py.K_1, py.K_2, py.K_3)
                 if keys[py.K_c]:
                     gamestate_1 = 'setup'
@@ -1253,7 +1260,7 @@ while run:
                     time_text2 = font.render(f"You finished the race!", True, black)
                 else:
                     time_text2 = font.render(f"Time:{minutes2:2}:{seconds2:2}", True, black)
-                    p2_x, p2_y, p2_angle, p2_vel_x, p2_vel_y, p2_damage, start_time2, p2_best_lap, p2_on_finish, p2_dx, p2_dy, p2_checkpoints, p2_checkpoint_time, p2_laps, dsq2 = move_player(p2_angle, p2_speed, p2_x, p2_y, p2_accel, p2_vel_x, p2_vel_y, p2_turn, p2_brakes, p2_tires, p2_damage, start_time2, elapsed_time2, p2_best_lap, p2_on_finish, py.K_UP, py.K_DOWN, py.K_RIGHT, py.K_LEFT, p2_checkpoints, p2_checkpoint_time, p2_laps, dsq2)
+                    p2_x, p2_y, p2_angle, p2_vel_x, p2_vel_y, p2_damage, start_time2, p2_best_lap, p2_on_finish, p2_dx, p2_dy, p2_checkpoints, p2_checkpoint_time, p2_laps, dsq2, react2 = move_player(p2_angle, p2_speed, p2_x, p2_y, p2_accel, p2_vel_x, p2_vel_y, p2_turn, p2_brakes, p2_tires, p2_damage, start_time2, elapsed_time2, p2_best_lap, p2_on_finish, py.K_UP, py.K_DOWN, py.K_RIGHT, py.K_LEFT, p2_checkpoints, p2_checkpoint_time, p2_laps, dsq2, react2)
                 camera2, camera2_x, camera2_y, camera2_z, camera2_angle = camera(p2_x, p2_y, p2_z, p2_dx, p2_dy, camera2, p2_angle, py.K_8, py.K_9, py.K_0)
                 if last_d2 != p2_damage:
                     last_d2 = p2_damage
@@ -1531,6 +1538,7 @@ while run:
                 p2_screen.blit(start_light, (50 + i * 75, 50))
             if lights == 5 and (py.time.get_ticks() - sess_start_time) >= light_wait:
                 sess = 'race'
+                racestart = py.time.get_ticks()
                 
         elif sess == 'race':
             laps = {
@@ -1599,6 +1607,10 @@ while run:
                 finish_order.extend(dnf_order)
                 reset_game()
                 gamestate_1, gamestate_2 = 'race_end', 'race_end'
+            react_text1 = font.render(f"Reaction: {react1} ms", True, black)
+            react_text2 = font.render(f"Reaction: {react2} ms", True, black)
+            p1_screen.blit(react_text1, (290, height-90))
+            p2_screen.blit(react_text2, (290, height-90))
         screen.blit(controls_text3, (p_screen_width + 10, height - 40))
     if gamestate_1 != 'session':
         screen.blit(sess_text, (p_screen_width + 10, 10))
