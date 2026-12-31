@@ -1128,9 +1128,12 @@ while run:
     if gamestate_1 == 'playing':
         if dsq1 == False:
             if p1_damage < 100:
-                elapsed_time1 = py.time.get_ticks() - start_time1
-                minutes1 = elapsed_time1 // 60000
-                seconds1 = (elapsed_time1 % 60000) / 1000
+                if sess != 'race_start':
+                    elapsed_time1 = py.time.get_ticks() - start_time1
+                    minutes1 = elapsed_time1 // 60000
+                    seconds1 = (elapsed_time1 % 60000) / 1000
+                else:
+                    minutes1, seconds1 = 0, 0
                 if sess == 'race' and p1_laps > sess_length:
                     time_text1 = font.render("You finished the race!", True, black)
                 else:
@@ -1253,9 +1256,12 @@ while run:
     if gamestate_2 == 'playing':
         if dsq2 == False:
             if p2_damage < 100:
-                elapsed_time2 = py.time.get_ticks() - start_time2
-                minutes2 = elapsed_time2 // 60000
-                seconds2 = (elapsed_time2 % 60000) / 1000
+                if sess != 'race_start':
+                    elapsed_time2 = py.time.get_ticks() - start_time2
+                    minutes2 = elapsed_time2 // 60000
+                    seconds2 = (elapsed_time2 % 60000) / 1000
+                else:
+                    minutes2, seconds2 = 0, 0
                 if sess == 'race' and p2_laps > sess_length:
                     time_text2 = font.render(f"You finished the race!", True, black)
                 else:
@@ -1534,8 +1540,8 @@ while run:
                 lights += 1
                 sess_start_time = py.time.get_ticks()
             for i in range(lights):
-                p1_screen.blit(start_light, (50 + i * 75, 50))
-                p2_screen.blit(start_light, (50 + i * 75, 50))
+                p1_screen.blit(start_light, (60 + i * 75, 50))
+                p2_screen.blit(start_light, (60 + i * 75, 50))
             if lights == 5 and (py.time.get_ticks() - sess_start_time) >= light_wait:
                 sess = 'race'
                 racestart = py.time.get_ticks()
@@ -1607,8 +1613,8 @@ while run:
                 finish_order.extend(dnf_order)
                 reset_game()
                 gamestate_1, gamestate_2 = 'race_end', 'race_end'
-            react_text1 = font.render(f"Reaction: {react1} ms", True, black)
-            react_text2 = font.render(f"Reaction: {react2} ms", True, black)
+            react_text1 = med_font.render(f"Reaction: {react1} ms", True, black)
+            react_text2 = med_font.render(f"Reaction: {react2} ms", True, black)
             p1_screen.blit(react_text1, (290, height-90))
             p2_screen.blit(react_text2, (290, height-90))
         screen.blit(controls_text3, (p_screen_width + 10, height - 40))
