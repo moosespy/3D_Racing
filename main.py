@@ -1088,7 +1088,8 @@ while run:
         for o in objects:
             if 'Opp' in o['job']:
                 o['stime'] = py.time.get_ticks()
-                o['variance'] = random.uniform(-0.1, 0.1)
+                o['var_cx'] = random.uniform(-0.1, 0.1)
+                o['var_cy'] = random.uniform(-0.1, 0.1)
                 o['reaction'] = random.randint(0, 500)
 
         p1_screen.blit(menu_text, (10, 10))
@@ -1402,8 +1403,8 @@ while run:
                 chunk = grid[int(o['y']//tile)][int(o['x']//tile)]
                 current_speed = math.hypot(o['vel_x'], o['vel_y'])
                 o['etime'] = py.time.get_ticks() - o['stime']
-                cp_x = (grid_c[o['checkpoints']][0]) * tile
-                cp_y = (grid_c[o['checkpoints']][1]) * tile
+                cp_x = (grid_c[o['checkpoints']][0] + o['var_cx']) * tile
+                cp_y = (grid_c[o['checkpoints']][1] + o['var_cy']) * tile
                 dist_x = (cp_x - o['x'])
                 dist_y = (cp_y - o['y'])
                 des_angle = math.atan2(dist_y, dist_x)
@@ -1471,7 +1472,8 @@ while run:
                     o['damage'] += current_speed   
                 if abs(o['x'] - cp_x) < 1.5 * tile and abs(o['y'] - cp_y) < 1.5 * tile:
                     o['checkpoints'] = (o['checkpoints'] + 1) % len(grid_c)
-                    o['variance'] = random.uniform(-0.1, 0.1)
+                    o['var_cx'] = random.uniform(-0.1, 0.1)
+                    o['var_cy'] = random.uniform(-0.1, 0.1)
                     o['checkpoint_time'] = py.time.get_ticks()
                 chunk = grid[int(o['y']//tile)][int(o['x']//tile)]  
                 if chunk == 4:
