@@ -281,6 +281,7 @@ p1_laps = 0
 p1_on_finish = False
 p1_last_text = ""
 last_d1 = -1
+dsq1 = False
 
 p2_aero_set = 8
 p2_speed_aero = 1
@@ -301,6 +302,7 @@ p2_laps = 0
 p2_on_finish = False
 p2_last_text = ""
 last_d2 = -1
+dsq2 = False
 
 gamestate_1 = 'session'
 gamestate_2 = 'session'
@@ -761,7 +763,7 @@ def render_objects(screen, p_x, p_y, p_z, p_angle, px2, py2, color, objects, cam
                     ray_idx = int(num_rays * px / scr_w)
                     if 0 <= ray_idx < len(wall_distances) and perp_dist < wall_distances[ray_idx]:
                         screen.blit(scaled_sprite, (px, draw_y), (stripe, 0, 1, sprite_h))
-def move_player(angle, speed, x, y, accel_set, vel_x, vel_y, turn, brakes, tires, damage, start_time, time, best_lap, on_finish, up, down, right, left, checkpoints, checkpoint_time, laps):
+def move_player(angle, speed, x, y, accel_set, vel_x, vel_y, turn, brakes, tires, damage, start_time, time, best_lap, on_finish, up, down, right, left, checkpoints, checkpoint_time, laps, dsq):
     global sess
     dx = math.cos(angle) * speed
     dy = math.sin(angle) * speed
@@ -787,9 +789,10 @@ def move_player(angle, speed, x, y, accel_set, vel_x, vel_y, turn, brakes, tires
         on_finish = False
     grip = 0.5 if chunk == 3 else 1.0
     if keys[up]:
-        if sess not in ('race_start',):
-            vel_x += dx * accel * grip
-            vel_y += dy * accel * grip
+        if sess in ('race_start',):
+            dsq = True
+        vel_x += dx * accel * grip
+        vel_y += dy * accel * grip
     elif keys[down]:
         if forward_speed > 0.1:
             vel_x -= dx * accel * grip * brakes/10
@@ -826,7 +829,7 @@ def move_player(angle, speed, x, y, accel_set, vel_x, vel_y, turn, brakes, tires
     else:
         vel_y *= -0.4
         damage += current_speed
-    return x, y, angle, vel_x, vel_y, damage, start_time, best_lap, on_finish, dx, dy, checkpoints, checkpoint_time, laps
+    return x, y, angle, vel_x, vel_y, damage, start_time, best_lap, on_finish, dx, dy, checkpoints, checkpoint_time, laps, dsq
 def camera(p_x, p_y, p_z, dx, dy, camera, p_angle, cam_1, cam_2, cam_3):
     if keys[cam_1]:
         camera = 'exact'
@@ -1116,33 +1119,36 @@ while run:
         p1_screen.blit(settings_text2_1, (10, 150))
         p1_screen.blit(settings_text3, (10, 190))
     if gamestate_1 == 'playing':
-        if p1_damage < 100:
-            elapsed_time1 = py.time.get_ticks() - start_time1
-            minutes1 = elapsed_time1 // 60000
-            seconds1 = (elapsed_time1 % 60000) / 1000
-            if sess == 'race' and p1_laps > sess_length:
-                time_text1 = font.render("You finished the race!", True, black)
+        if dsq1 == False:
+            if p1_damage < 100:
+                elapsed_time1 = py.time.get_ticks() - start_time1
+                minutes1 = elapsed_time1 // 60000
+                seconds1 = (elapsed_time1 % 60000) / 1000
+                if sess == 'race' and p1_laps > sess_length:
+                    time_text1 = font.render("You finished the race!", True, black)
+                else:
+                    time_text1 = font.render(f"Time:{minutes1:2}:{seconds1:2}", True, black)
+                    p1_x, p1_y, p1_angle, p1_vel_x, p1_vel_y, p1_damage, start_time1, p1_best_lap, p1_on_finish, p1_dx, p1_dy, p1_checkpoints, p1_checkpoint_time, p1_laps, dsq1 = move_player(p1_angle, p1_speed, p1_x, p1_y, p1_accel, p1_vel_x, p1_vel_y, p1_turn, p1_brakes, p1_tires, p1_damage, start_time1, elapsed_time1, p1_best_lap, p1_on_finish, py.K_w, py.K_s, py.K_d, py.K_a, p1_checkpoints, p1_checkpoint_time, p1_laps, dsq1)
+                camera1, camera1_x, camera1_y, camera1_z, camera1_angle = camera(p1_x, p1_y, p1_z, p1_dx, p1_dy, camera1, p1_angle, py.K_1, py.K_2, py.K_3)
+                if keys[py.K_c]:
+                    gamestate_1 = 'setup'
+                if last_d1 != p1_damage:
+                    last_d1 = p1_damage
+                    damage_text1 = font.render(f"Damage: {round(p1_damage, 2)}", True, black)
             else:
-                time_text1 = font.render(f"Time:{minutes1:2}:{seconds1:2}", True, black)
-                p1_x, p1_y, p1_angle, p1_vel_x, p1_vel_y, p1_damage, start_time1, p1_best_lap, p1_on_finish, p1_dx, p1_dy, p1_checkpoints, p1_checkpoint_time, p1_laps = move_player(p1_angle, p1_speed, p1_x, p1_y, p1_accel, p1_vel_x, p1_vel_y, p1_turn, p1_brakes, p1_tires, p1_damage, start_time1, elapsed_time1, p1_best_lap, p1_on_finish, py.K_w, py.K_s, py.K_d, py.K_a, p1_checkpoints, p1_checkpoint_time, p1_laps)
-            camera1, camera1_x, camera1_y, camera1_z, camera1_angle = camera(p1_x, p1_y, p1_z, p1_dx, p1_dy, camera1, p1_angle, py.K_1, py.K_2, py.K_3)
-            if keys[py.K_c]:
-                gamestate_1 = 'setup'
-            if last_d1 != p1_damage:
-                last_d1 = p1_damage
-                damage_text1 = font.render(f"Damage: {round(p1_damage, 2)}", True, black)
+                time_text1 = font.render(f"You crashed", True, black)
+                damage_text1 = font.render("Car too damaged to continue.", True, black)
+                if sess == 'practice':
+                    damage_text1_1 = med_font.render("Press 'q' to restart with 0 damage.", True, black)
+                    if keys[py.K_q]:
+                        p1_damage = 0
+                        p1_vel_x, p1_vel_y = 0, 0
+                        p1_x, p1_y, p1_angle = start_x, start_y, start_angle
+                        damage_text1_1 = med_font.render("100 damage: undrivable car.", True, black)
+                else:
+                    damage_text1_1 = med_font.render("Restart the program to try again.", True, black)
         else:
-            time_text1 = font.render(f"You crashed", True, black)
-            damage_text1 = font.render("Car too damaged to continue.", True, black)
-            if sess == 'practice':
-                damage_text1_1 = med_font.render("Press 'q' to restart with 0 damage.", True, black)
-                if keys[py.K_q]:
-                    p1_damage = 0
-                    p1_vel_x, p1_vel_y = 0, 0
-                    p1_x, p1_y, p1_angle = start_x, start_y, start_angle
-                    damage_text1_1 = med_font.render("100 damage: undrivable car.", True, black)
-            else:
-                damage_text1_1 = med_font.render("Restart the program to try again.", True, black)
+            time_text1 = font.render(f"You have been disqualified", True, black)
         p1_screen.blit(time_text1, (10, 10))
         p1_screen.blit(damage_text1, (10, height - 95))
         p1_screen.blit(damage_text1_1, (10, height - 70))
@@ -1238,33 +1244,37 @@ while run:
         p1_screen.blit(gears_text1_2, (10, 70))
         p1_screen.blit(gears_text1_3, (10, 100))
     if gamestate_2 == 'playing':
-        if p2_damage < 100:
-            elapsed_time2 = py.time.get_ticks() - start_time2
-            minutes2 = elapsed_time2 // 60000
-            seconds2 = (elapsed_time2 % 60000) / 1000
-            if sess == 'race' and p2_laps > sess_length:
-                time_text2 = font.render(f"You finished the race!", True, black)
+        if dsq2 == False:
+            if p2_damage < 100:
+                elapsed_time2 = py.time.get_ticks() - start_time2
+                minutes2 = elapsed_time2 // 60000
+                seconds2 = (elapsed_time2 % 60000) / 1000
+                if sess == 'race' and p2_laps > sess_length:
+                    time_text2 = font.render(f"You finished the race!", True, black)
+                else:
+                    time_text2 = font.render(f"Time:{minutes2:2}:{seconds2:2}", True, black)
+                    p2_x, p2_y, p2_angle, p2_vel_x, p2_vel_y, p2_damage, start_time2, p2_best_lap, p2_on_finish, p2_dx, p2_dy, p2_checkpoints, p2_checkpoint_time, p2_laps, dsq2 = move_player(p2_angle, p2_speed, p2_x, p2_y, p2_accel, p2_vel_x, p2_vel_y, p2_turn, p2_brakes, p2_tires, p2_damage, start_time2, elapsed_time2, p2_best_lap, p2_on_finish, py.K_UP, py.K_DOWN, py.K_RIGHT, py.K_LEFT, p2_checkpoints, p2_checkpoint_time, p2_laps, dsq2)
+                camera2, camera2_x, camera2_y, camera2_z, camera2_angle = camera(p2_x, p2_y, p2_z, p2_dx, p2_dy, camera2, p2_angle, py.K_8, py.K_9, py.K_0)
+                if last_d2 != p2_damage:
+                    last_d2 = p2_damage
+                    damage_text2 = font.render(f"Damage: {round(p2_damage, 2)}", True, black)
+                if keys[py.K_n]:
+                    gamestate_2 = 'setup'
             else:
-                time_text2 = font.render(f"Time:{minutes2:2}:{seconds2:2}", True, black)
-                p2_x, p2_y, p2_angle, p2_vel_x, p2_vel_y, p2_damage, start_time2, p2_best_lap, p2_on_finish, p2_dx, p2_dy, p2_checkpoints, p2_checkpoint_time, p2_laps = move_player(p2_angle, p2_speed, p2_x, p2_y, p2_accel, p2_vel_x, p2_vel_y, p2_turn, p2_brakes, p2_tires, p2_damage, start_time2, elapsed_time2, p2_best_lap, p2_on_finish, py.K_UP, py.K_DOWN, py.K_RIGHT, py.K_LEFT, p2_checkpoints, p2_checkpoint_time, p2_laps)
-            camera2, camera2_x, camera2_y, camera2_z, camera2_angle = camera(p2_x, p2_y, p2_z, p2_dx, p2_dy, camera2, p2_angle, py.K_8, py.K_9, py.K_0)
-            if last_d2 != p2_damage:
-                last_d2 = p2_damage
-                damage_text2 = font.render(f"Damage: {round(p2_damage, 2)}", True, black)
-            if keys[py.K_n]:
-                gamestate_2 = 'setup'
+                time_text2 = font.render(f"You crashed", True, black)
+                damage_text2 = font.render("Car too damaged to continue.", True, black)
+                if sess == 'practice':
+                    damage_text2_1 = med_font.render("Press 'p' to restart with 0 damage.", True, black)
+                    if keys[py.K_p]:
+                        p2_damage = 0
+                        p2_vel_x, p2_vel_y = 0, 0
+                        p2_x, p2_y, p2_angle = start_x, start_y, start_angle
+                        damage_text2_1 = med_font.render("100 damage: undrivable car.", True, black)
+                else:
+                    damage_text2_1 = med_font.render("Restart the program to try again.", True, black)
+
         else:
-            time_text2 = font.render(f"You crashed", True, black)
-            damage_text2 = font.render("Car too damaged to continue.", True, black)
-            if sess == 'practice':
-                damage_text2_1 = med_font.render("Press 'p' to restart with 0 damage.", True, black)
-                if keys[py.K_p]:
-                    p2_damage = 0
-                    p2_vel_x, p2_vel_y = 0, 0
-                    p2_x, p2_y, p2_angle = start_x, start_y, start_angle
-                    damage_text2_1 = med_font.render("100 damage: undrivable car.", True, black)
-            else:
-                damage_text2_1 = med_font.render("Restart the program to try again.", True, black)
+            time_text2 = font.render(f"You have been disqualified", True, black)
         p2_screen.blit(time_text2, (10, 10))
         p2_screen.blit(damage_text2, (10, height - 95))
         p2_screen.blit(damage_text2_1, (10, height - 70))
