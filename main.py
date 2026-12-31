@@ -919,7 +919,9 @@ menu_text = font.render("Choose a track: 4, 5, 6", True, black)
 settings_text = font.render("Press 'm' to go to the main menu.", True, black)
 settings_text1 = font.render("To edit visual quality settings, press 1-7.", True, black)
 settings_text2 = font.render("To edit screen depth, press 8-0.", True, black)
-settings_text3 = font.render("Press 'space' to exit settings", True, black)
+settings_text3 = font.render("To edit p1 color, press 'c'", True, black)
+settings_text4 = font.render("To edit p2 color, press 'n'", True, black)
+settings_text5 = font.render("Press 'space' to exit settings", True, black)
 ses_text = font.render("Pick session (practice/qualifying/race).", True, black)
 ses_text1 = font.render("Practice: 1", True, black)
 ses_text2 = font.render("Qualifying: 2", True, black)
@@ -964,8 +966,16 @@ gears_text2 = font.render("Press 'l' to exit gear settings.", True, black)
 gears_text2_1 = med_font.render("Higher numbers: Slow accel, high top speed.", True, black)
 gears_text2_2 = font.render("Gear settings: 6, 7, 8", True, black)
 
+racestart = 0
 last_secs = -1
 sess_text1 = font.render("0.00", True, white)
+
+lastr1 = p1_color[0]
+lastg1 = p1_color[1]
+lastb1 = p1_color[2]
+lastr2 = p2_color[0]
+lastg2 = p2_color[1]
+lastb2 = p2_color[2]
 
 sess_time = float('inf')
 elapsed_time1 = 0
@@ -1017,6 +1027,7 @@ while run:
             gamestate_1 = 'menu'
             gamestate_2 = 'menu'
             sess = 'practice'
+            sess_length = float('inf')
             sess_text = big_font.render("Practice", True, white)
         elif keys[py.K_2]:
             gamestate_1 = 'menu'
@@ -1123,12 +1134,117 @@ while run:
             rd_setting = 0
         elif keys[py.K_m]:
             reset_game()
+        elif keys[py.K_c]:
+            gamestate_1 = 'gs1'
+        elif keys[py.K_n]:
+            gamestate_1 = 'gs2'
         p1_screen.blit(settings_text, (10, 10))
         p1_screen.blit(settings_text1, (10, 50))
         p1_screen.blit(settings_text1_1, (10, 80))
         p1_screen.blit(settings_text2, (10, 120))
         p1_screen.blit(settings_text2_1, (10, 150))
         p1_screen.blit(settings_text3, (10, 190))
+        p1_screen.blit(settings_text4, (10, 220))
+        p1_screen.blit(settings_text5, (10, 250))
+    elif gamestate_1 == 'gs1':
+        gs1_text1 = font.render("Press 1-3 to edit p1 red", True, black)
+        gs1_text2 = font.render("Press 4-6 to edit p1 green", True, black)
+        gs1_text3 = font.render("Press 7-9 to edit p1 blue", True, black)
+        gs1_text4 = font.render("Press 'x' to go back to game settings.", True, black)
+        if keys[py.K_1]:
+            p1_color[0] = 0
+            p1_dark[0] = 0
+        elif keys[py.K_2]:
+            p1_color[0] = 128
+            p1_dark[0] = 64
+        elif keys[py.K_3]:
+            p1_color[0] = 255
+            p1_dark[0] = 128
+        elif keys[py.K_4]:
+            p1_color[1] = 0
+            p1_dark[1] = 0
+        elif keys[py.K_5]:
+            p1_color[1] = 128
+            p1_dark[1] = 64
+        elif keys[py.K_6]:
+            p1_color[1] = 255
+            p1_dark[1] = 128
+        elif keys[py.K_7]:
+            p1_color[2] = 0
+            p1_dark[2] = 0
+        elif keys[py.K_8]:
+            p1_color[2] = 128
+            p1_dark[2] = 64
+        elif keys[py.K_9]:
+            p1_color[2] = 255
+            p1_dark[2] = 128
+        elif keys[py.K_x]:
+            gamestate_1 = 'game_settings'
+        if p1_color[0] != lastr1 or p1_color[1] != lastg1 or p1_color[2] != lastb1:
+            [lastr1, lastg1, lastb1] = p1_color
+            player_f = draw_player_f(tire, p1_color, p1_dark, glass, light)
+            player_fl = draw_player_fl(tire, p1_color, p1_dark, glass, light)
+            player_l = draw_player_l(tire, p1_color, p1_dark, glass, light)
+            player_bl = draw_player_bl(tire, p1_color, p1_dark, glass, light)
+            player_b = draw_player_b(tire, p1_color, p1_dark, glass, light)
+            player_br = py.transform.flip(player_bl, True, False)
+            player_r = py.transform.flip(player_l, True, False)
+            player_fr = py.transform.flip(player_fl, True, False)
+            objects[0]['sprites'] = [player_f, player_fr, player_r, player_br, player_b, player_bl, player_l, player_fl]
+
+        p1_screen.blit(gs1_text1, (10, 10))
+        p1_screen.blit(gs1_text2, (10, 40))
+        p1_screen.blit(gs1_text3, (10, 70))
+        p1_screen.blit(gs1_text4, (10, 100))
+    elif gamestate_1 == 'gs2':
+        gs2_text1 = font.render("Press 1-3 to edit p2 red", True, black)
+        gs2_text2 = font.render("Press 4-6 to edit p2 green", True, black)
+        gs2_text3 = font.render("Press 7-9 to edit p2 blue", True, black)
+        gs2_text4 = font.render("Press 'b' to go back to game settings.", True, black)
+        if keys[py.K_1]:
+            p2_color[0] = 0
+            p2_dark[0] = 0
+        elif keys[py.K_2]:
+            p2_color[0] = 128
+            p2_dark[0] = 64
+        elif keys[py.K_3]:
+            p2_color[0] = 255
+            p2_dark[0] = 128
+        elif keys[py.K_4]:
+            p2_color[1] = 0
+            p2_dark[1] = 0
+        elif keys[py.K_5]:
+            p2_color[1] = 128
+            p2_dark[1] = 64
+        elif keys[py.K_6]:
+            p2_color[1] = 255
+            p2_dark[1] = 128
+        elif keys[py.K_7]:
+            p2_color[2] = 0
+            p2_dark[2] = 0
+        elif keys[py.K_8]:
+            p2_color[2] = 128
+            p2_dark[2] = 64
+        elif keys[py.K_9]:
+            p2_color[2] = 255
+            p2_dark[2] = 128
+        elif keys[py.K_b]:
+            gamestate_1 = 'game_settings'
+        if p2_color[0] != lastr2 or p2_color[1] != lastg2 or p2_color[2] != lastb2:
+            [lastr2, lastg2, lastb2] = p2_color
+            player_f2 = draw_player_f(tire, p2_color, p2_dark, glass, light)
+            player_fl2 = draw_player_fl(tire, p2_color, p2_dark, glass, light)
+            player_l2 = draw_player_l(tire, p2_color, p2_dark, glass, light)
+            player_bl2 = draw_player_bl(tire, p2_color, p2_dark, glass, light)
+            player_b2 = draw_player_b(tire, p2_color, p2_dark, glass, light)
+            player_br2 = py.transform.flip(player_bl2, True, False)
+            player_r2 = py.transform.flip(player_l2, True, False)
+            player_fr2 = py.transform.flip(player_fl2, True, False)
+            objects[1]['sprites'] = [player_f2, player_fr2, player_r2, player_br2, player_b2, player_bl2, player_l2, player_fl2]
+        p1_screen.blit(gs2_text1, (10, 10))
+        p1_screen.blit(gs2_text2, (10, 40))
+        p1_screen.blit(gs2_text3, (10, 70))
+        p1_screen.blit(gs2_text4, (10, 100))
     if gamestate_1 == 'playing':
         if dsq1 == False:
             if p1_damage < 100:
@@ -1398,7 +1514,7 @@ while run:
             o['x'] = p2_x
             o['y'] = p2_y
             o['z'] = p2_z
-        elif 'Opp' in o['job'] and gamestate_1 not in ('session', 'game_settings', 'menu') and sess not in ('race_start',) and o['damage'] < 100:
+        elif 'Opp' in o['job'] and gamestate_1 not in ('session', 'game_settings', 'menu', 'gs1', 'gs2') and sess not in ('race_start',) and o['damage'] < 100:
             if (py.time.get_ticks() - racestart) > o['reaction'] and not(o['laps'] > sess_length and sess == 'race'):
                 chunk = grid[int(o['y']//tile)][int(o['x']//tile)]
                 current_speed = math.hypot(o['vel_x'], o['vel_y'])
@@ -1505,7 +1621,7 @@ while run:
                 if current_secs != last_secs:
                     last_secs = current_secs
                     sess_text1 = font.render(f"{current_secs // 60}:{current_secs % 60:02d}", True, white)
-    if gamestate_1 not in ('session', 'menu', 'race_end', 'quali_end', 'game_settings'):
+    if gamestate_1 not in ('session', 'menu', 'race_end', 'quali_end', 'game_settings', 'gs1', 'gs2'):
         if sess in ('practice', 'quali'):
             laps = {
                 'p1': p1_best_lap if p1_best_lap != 'n' else float("inf"),
