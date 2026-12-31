@@ -904,6 +904,7 @@ def reset_game():
             o['etime'] = 0
             o['stime'] = 0
             o['laps'] = 0
+            o['reaction'] = random.randint(0, 500)
             o['vel_x'], o['vel_y'] = 0, 0
             o['opp_text'] = font.render(f"{o['job']}: No time set", True, white)
 
@@ -1088,6 +1089,8 @@ while run:
             if 'Opp' in o['job']:
                 o['stime'] = py.time.get_ticks()
                 o['variance'] = random.uniform(-0.1, 0.1)
+                o['reaction'] = random.randint(0, 500)
+
         p1_screen.blit(menu_text, (10, 10))
     elif gamestate_1 == 'game_settings':
         last_secs = -1
@@ -1395,7 +1398,7 @@ while run:
             o['y'] = p2_y
             o['z'] = p2_z
         elif 'Opp' in o['job'] and gamestate_1 not in ('session', 'game_settings', 'menu') and sess not in ('race_start',) and o['damage'] < 100:
-            if not(o['laps'] > sess_length and sess == 'race'):
+            if (py.time.get_ticks() - racestart) > o['reaction'] and not(o['laps'] > sess_length and sess == 'race'):
                 chunk = grid[int(o['y']//tile)][int(o['x']//tile)]
                 current_speed = math.hypot(o['vel_x'], o['vel_y'])
                 o['etime'] = py.time.get_ticks() - o['stime']
